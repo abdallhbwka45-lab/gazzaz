@@ -1,0 +1,2444 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABDALLH GAZZAZ - SECURITY SEALS | إدارة العملاء والأرباح</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Cairo', 'Segoe UI', 'Tahoma', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            950: '#070D17',
+                            900: '#0B1320',
+                            800: '#131E32',
+                            700: '#1E293B',
+                        },
+                        brand: {
+                            400: '#38BDF8',
+                            500: '#00A8E8',
+                            600: '#0284C7',
+                            700: '#0369A1',
+                        },
+                        whatsapp: {
+                            500: '#25D366',
+                            600: '#128C7E',
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+            overflow-x: hidden;
+        }
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+        }
+        .tab-btn {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #e2e8f0;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .tab-btn:hover {
+            background-color: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #00A8E8 0%, #0284C7 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(0, 168, 232, 0.35);
+        }
+        .metallic-title {
+            background: linear-gradient(180deg, #ffffff 0%, #CBD5E1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #00A8E8 !important;
+            box-shadow: 0 0 0 3px rgba(0, 168, 232, 0.22);
+        }
+        .overlay-hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- ===================================================================== -->
+    <!-- شاشة الإعداد لمرة واحدة / تسجيل الدخول الآمن (SHA-256) -->
+    <!-- ===================================================================== -->
+    <div id="authGateOverlay" class="overlay-hidden fixed inset-0 z-50 bg-gradient-to-br from-[#070D17] via-[#0B1320] to-[#131E32] flex items-center justify-center p-4 overflow-y-auto">
+        <div class="w-full max-w-md bg-slate-900/95 border border-cyan-500/30 rounded-3xl shadow-2xl p-6 sm:p-8 text-white my-auto">
+            <div class="text-center mb-6">
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-[#0B1320] border-2 border-cyan-400/60 shadow-lg flex items-center justify-center p-1.5 mb-3">
+                    <svg viewBox="0 0 120 120" class="w-full h-full">
+                        <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="#0B1320" stroke="#CBD5E1" stroke-width="5"/>
+                        <polygon points="60,14 100,37 100,83 60,106 20,83 20,37" fill="none" stroke="#00A8E8" stroke-width="2"/>
+                        <path d="M44,38 L44,66 C44,77 58,77 58,66 L58,52" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+                        <path d="M76,36 L62,56 C56,66 68,76 76,66 L84,52" fill="none" stroke="#00A8E8" stroke-width="6" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <h1 class="text-xl font-black tracking-wide metallic-title" dir="ltr">ABDALLH GAZZAZ</h1>
+                <p class="text-[11px] font-bold tracking-widest text-cyan-400" dir="ltr">SECURITY SEALS • PROTECTED ACCESS</p>
+            </div>
+
+            <!-- إعداد حساب الدخول لمرة واحدة فقط -->
+            <form id="firstTimeSetupForm" onsubmit="handleFirstTimeSetup(event)" class="hidden space-y-4">
+                <div class="bg-cyan-500/10 border border-cyan-400/30 rounded-2xl p-3.5 text-center">
+                    <h2 class="text-base font-extrabold text-cyan-300">إعداد اسم المستخدم وكلمة المرور (مرة واحدة فقط)</h2>
+                    <p class="text-xs text-slate-300 mt-1">يتم حفظ بصمة الدخول المشفرة SHA-256 ولن يُطلب منك إعادة الإعداد مرة أخرى.</p>
+                </div>
+
+                <div>
+                    <label for="setupUsernameInput" class="block text-xs font-bold text-slate-300 mb-1">اسم المستخدم *</label>
+                    <input type="text" id="setupUsernameInput" required autocomplete="off" placeholder="مثال: abdallh" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm font-bold text-white">
+                </div>
+
+                <div>
+                    <label for="setupPasswordInput" class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور *</label>
+                    <div class="relative">
+                        <input type="password" id="setupPasswordInput" required minlength="4" placeholder="أدخل كلمة مرور" class="w-full px-4 py-3 pl-12 bg-slate-950 border border-slate-700 rounded-xl text-sm font-bold text-white">
+                        <button type="button" onclick="togglePasswordVisibility('setupPasswordInput', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-cyan-400 font-bold cursor-pointer">إظهار</button>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="setupConfirmPasswordInput" class="block text-xs font-bold text-slate-300 mb-1">تأكيد كلمة المرور *</label>
+                    <div class="relative">
+                        <input type="password" id="setupConfirmPasswordInput" required minlength="4" placeholder="أعد كتابة كلمة المرور" class="w-full px-4 py-3 pl-12 bg-slate-950 border border-slate-700 rounded-xl text-sm font-bold text-white">
+                        <button type="button" onclick="togglePasswordVisibility('setupConfirmPasswordInput', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-cyan-400 font-bold cursor-pointer">إظهار</button>
+                    </div>
+                </div>
+
+                <div id="setupErrorBox" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold p-3 rounded-xl text-center"></div>
+
+                <button type="submit" class="w-full bg-gradient-to-l from-brand-500 to-brand-600 hover:from-brand-400 hover:to-brand-500 text-slate-950 font-black py-3.5 rounded-xl shadow-lg text-sm cursor-pointer">
+                    حفظ وتثبيت الدخول 🔒
+                </button>
+            </form>
+
+            <!-- شاشة تسجيل الدخول بعد التثبيت -->
+            <form id="secureLoginForm" onsubmit="handleSecureLogin(event)" class="hidden space-y-4">
+                <div class="bg-slate-800/70 border border-slate-700 rounded-2xl p-3 text-center">
+                    <h2 class="text-base font-extrabold text-white">تسجيل الدخول</h2>
+                    <p class="text-xs text-slate-400 mt-0.5">أدخل اسم المستخدم وكلمة المرور لفتح النظام</p>
+                </div>
+
+                <div>
+                    <label for="loginUsernameInput" class="block text-xs font-bold text-slate-300 mb-1">اسم المستخدم *</label>
+                    <input type="text" id="loginUsernameInput" required autocomplete="username" placeholder="اسم المستخدم" class="w-full px-4 py-3 bg-slate-950 border border-slate-700 rounded-xl text-sm font-bold text-white">
+                </div>
+
+                <div>
+                    <label for="loginPasswordInput" class="block text-xs font-bold text-slate-300 mb-1">كلمة المرور *</label>
+                    <div class="relative">
+                        <input type="password" id="loginPasswordInput" required autocomplete="current-password" placeholder="كلمة المرور" class="w-full px-4 py-3 pl-12 bg-slate-950 border border-slate-700 rounded-xl text-sm font-bold text-white">
+                        <button type="button" onclick="togglePasswordVisibility('loginPasswordInput', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-cyan-400 font-bold cursor-pointer">إظهار</button>
+                    </div>
+                </div>
+
+                <div id="loginErrorBox" class="hidden bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs font-bold p-3 rounded-xl text-center"></div>
+
+                <button type="submit" class="w-full bg-gradient-to-l from-brand-500 to-brand-600 hover:from-brand-400 hover:to-brand-500 text-slate-950 font-black py-3.5 rounded-xl shadow-lg text-sm cursor-pointer">
+                    دخول إلى النظام 🔓
+                </button>
+
+                <div class="pt-3 border-t border-slate-800 text-center">
+                    <label class="text-xs text-cyan-400 hover:text-cyan-300 font-bold cursor-pointer underline">
+                        <span>استيراد نسخة احتياطية JSON</span>
+                        <input type="file" accept=".json" onchange="importBackupFromLockScreen(event)" class="hidden">
+                    </label>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- التطبيق الرئيسي -->
+    <!-- ===================================================================== -->
+    <div id="mainAppContainer" class="min-h-screen flex flex-col">
+        <!-- الشريط العلوي -->
+        <header class="bg-gradient-to-l from-[#0B1320] via-[#131E32] to-[#0B1320] text-white shadow-xl border-b border-cyan-500/25 sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                    <div class="flex items-center gap-3.5">
+                        <div onclick="document.getElementById('logoFileInput').click()" class="relative group cursor-pointer shrink-0" title="اضغط لرفع صورة اللوجو">
+                            <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0B1320] border-2 border-cyan-400/60 shadow-lg flex items-center justify-center overflow-hidden p-1">
+                                <svg id="defaultLogoSvg" viewBox="0 0 120 120" class="w-full h-full">
+                                    <polygon points="60,6 108,33 108,87 60,114 12,87 12,33" fill="#0B1320" stroke="#CBD5E1" stroke-width="4.5"/>
+                                    <polygon points="60,13 101,37 101,83 60,107 19,83 19,37" fill="none" stroke="#00A8E8" stroke-width="1.5" opacity="0.75"/>
+                                    <path d="M42,36 L42,66 C42,78 58,78 58,66 L58,52" fill="none" stroke="#38BDF8" stroke-width="6" stroke-linecap="round"/>
+                                    <rect x="36" y="45" width="12" height="10" rx="2" fill="#0B1320" stroke="#38BDF8" stroke-width="2.5"/>
+                                    <path d="M76,34 L62,56 C56,66 68,76 76,66 L84,52" fill="none" stroke="#00A8E8" stroke-width="6" stroke-linecap="round"/>
+                                    <rect x="68" y="38" width="12" height="8" rx="2" transform="rotate(32 74 42)" fill="#38BDF8"/>
+                                </svg>
+                                <img id="uploadedLogoImg" src="" alt="Abdallh Gazzaz Logo" class="w-full h-full object-cover hidden rounded-xl">
+                            </div>
+                            <span class="absolute -bottom-1 -left-1 bg-brand-500 text-slate-950 text-[10px] font-black px-1.5 py-0.5 rounded-full shadow">لوجو</span>
+                            <input type="file" id="logoFileInput" accept="image/*" class="hidden">
+                        </div>
+
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <h1 class="text-lg sm:text-2xl font-black tracking-wide metallic-title" dir="ltr">ABDALLH GAZZAZ</h1>
+                                <span class="bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 text-xs font-bold px-2.5 py-0.5 rounded-full">SECURITY SEALS • أختام أمنية</span>
+                            </div>
+                            <p class="text-[11px] sm:text-xs font-extrabold tracking-widest text-brand-400 mt-0.5">
+                                أختام أمنية ومستلزمات تغليف • <span class="text-slate-300 font-semibold">إدارة العملاء والأرباح والمصروفات</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <div onclick="switchTab('dashboard')" class="flex items-center gap-2 bg-emerald-950/80 hover:bg-emerald-900/80 border border-emerald-400/40 text-emerald-200 text-xs sm:text-sm font-extrabold px-3.5 py-2 rounded-xl cursor-pointer transition">
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span>صافي الربح بعد المصروفات:</span>
+                            <strong id="headerNetProfitBadge" class="text-emerald-300 font-black">0 ج.م</strong>
+                        </div>
+
+                        <button type="button" onclick="lockApplicationNow()" class="flex items-center gap-1.5 bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-extrabold px-4 py-2 rounded-xl shadow-lg cursor-pointer transition">
+                            <span>🔒 قفل البرنامج</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- شريط التبويبات الستة -->
+                <nav class="mt-3.5 flex overflow-x-auto gap-2 pb-1">
+                    <button type="button" data-tab="dashboard" onclick="switchTab('dashboard')" class="tab-btn active flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
+                        <span>1. لوحة التحكم والأرباح</span>
+                    </button>
+
+                    <button type="button" data-tab="customers" onclick="switchTab('customers')" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
+                        <span>2. العملاء</span>
+                    </button>
+
+                    <button type="button" data-tab="reminders" onclick="switchTab('reminders')" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
+                        <span>3. تذكير الواتساب</span>
+                        <span id="navBadgeOverdue" class="bg-rose-500 text-white text-xs px-2 py-0.5 rounded-full hidden">0</span>
+                    </button>
+
+                    <button type="button" data-tab="products" onclick="switchTab('products')" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
+                        <span>4. الأصناف وسعر الشراء</span>
+                    </button>
+
+                    <button type="button" data-tab="expenses" onclick="switchTab('expenses')" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer">
+                        <span>5. المصروفات والإعلانات</span>
+                    </button>
+
+                    <button type="button" data-tab="settings" onclick="switchTab('settings')" class="tab-btn flex items-center gap-2 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap cursor-pointer border border-amber-400/30">
+                        <span>6. الإعدادات والمزامنة</span>
+                    </button>
+                </nav>
+            </div>
+        </header>
+
+        <!-- المحتوى الرئيسي -->
+        <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+            <!-- =============================================================== -->
+            <!-- التبويب 1: لوحة التحكم والأرباح -->
+            <!-- =============================================================== -->
+            <section id="panel-dashboard" class="tab-panel active space-y-6">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                    <div>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">لوحة التحكم والأرباح</h2>
+                        <p class="text-xs text-slate-500">متابعة إجمالي المبيعات، تكلفة الشراء، ربح المبيعات، المصروفات والإعلانات، وصافي الربح النهائي</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <input type="month" id="dashMonthFilterInput" onchange="renderDashboard()" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800">
+                        <button type="button" onclick="clearDashboardMonthFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">
+                            كل الشهور
+                        </button>
+                        <button type="button" onclick="exportOrdersCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
+                            تصدير CSV
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+                        <span class="text-xs font-bold text-slate-500">إجمالي المبيعات</span>
+                        <p id="dashRevenueTotal" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-2">0 ج.م</p>
+                        <p id="dashOrdersCountLabel" class="text-xs text-slate-500 mt-1">0 طلبات</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200">
+                        <span class="text-xs font-bold text-amber-700">إجمالي تكلفة الشراء</span>
+                        <p id="dashCostTotal" class="text-xl sm:text-2xl font-extrabold text-amber-600 mt-2">0 ج.م</p>
+                        <p class="text-xs text-slate-500 mt-1">تكلفة الأصناف المباعة</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-sky-200">
+                        <span class="text-xs font-bold text-brand-700">إجمالي ربح المبيعات</span>
+                        <p id="dashGrossProfitTotal" class="text-xl sm:text-2xl font-extrabold text-brand-700 mt-2">0 ج.م</p>
+                        <p class="text-xs text-slate-500 mt-1">قبل خصم المصروفات والإعلانات</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-rose-200">
+                        <span class="text-xs font-bold text-rose-700">إجمالي المصروفات والإعلانات</span>
+                        <p id="dashExpensesTotal" class="text-xl sm:text-2xl font-extrabold text-rose-600 mt-2">0 ج.م</p>
+                        <p id="dashAdsBreakdownLabel" class="text-xs text-slate-500 mt-1">إعلانات ممولة: 0 ج.م</p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-5 rounded-2xl shadow-md">
+                        <span class="text-xs font-bold text-emerald-100">صافي الربح بعد المصروفات</span>
+                        <p id="dashFinalNetProfit" class="text-2xl font-extrabold mt-2">0 ج.م</p>
+                        <p id="dashNetMarginLabel" class="text-xs text-emerald-100 mt-1">هامش الربح النهائي: 0%</p>
+                    </div>
+                </div>
+
+                <!-- جدول الملخص الشهري -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-base font-extrabold text-slate-900 mb-4">الملخص الشهري للأرباح والمصروفات والإعلانات</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                    <th class="p-3">الشهر</th>
+                                    <th class="p-3">إجمالي المبيعات</th>
+                                    <th class="p-3">تكلفة الشراء</th>
+                                    <th class="p-3">ربح المبيعات</th>
+                                    <th class="p-3">المصروفات والإعلانات</th>
+                                    <th class="p-3">صافي الربح النهائي</th>
+                                </tr>
+                            </thead>
+                            <tbody id="monthlySummaryTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- سجل الطلبات التفصيلي -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <h3 class="text-base font-extrabold text-slate-900 mb-4">سجل طلبات البيع والأرباح</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                    <th class="p-3">التاريخ</th>
+                                    <th class="p-3">العميل</th>
+                                    <th class="p-3">الصنف</th>
+                                    <th class="p-3">الكمية</th>
+                                    <th class="p-3">سعر الشراء</th>
+                                    <th class="p-3">سعر البيع</th>
+                                    <th class="p-3">ربح الطلب</th>
+                                    <th class="p-3 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashOrdersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- التبويب 2: العملاء والطلبات -->
+            <!-- =============================================================== -->
+            <section id="panel-customers" class="tab-panel space-y-6">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- إضافة / تعديل عميل -->
+                    <div class="lg:col-span-5 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="pb-3 mb-4 border-b border-slate-100">
+                            <h2 id="customerFormTitle" class="text-base sm:text-lg font-extrabold text-slate-900">إضافة عميل جديد</h2>
+                            <p class="text-xs text-slate-500">سجّل اسم العميل، رقم الواتساب، الشركة أو الملاحظات</p>
+                        </div>
+
+                        <form id="customerSaveForm" onsubmit="handleSaveCustomer(event)" class="space-y-3.5">
+                            <input type="hidden" id="editCustomerIdInput">
+                            <div>
+                                <label for="custNameInput" class="block text-xs font-bold text-slate-700 mb-1">اسم العميل *</label>
+                                <input type="text" id="custNameInput" required placeholder="مثال: أ. محمد محمود" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label for="custCompanyInput" class="block text-xs font-bold text-slate-700 mb-1">الشركة / النشاط *</label>
+                                <input type="text" id="custCompanyInput" required placeholder="مثال: شركة النيل للشحن" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                            <div>
+                                <label for="custPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">رقم الواتساب / الهاتف *</label>
+                                <input type="tel" id="custPhoneInput" required placeholder="مثال: 01012345678" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm text-left" dir="ltr">
+                            </div>
+                            <div>
+                                <label for="custNotesInput" class="block text-xs font-bold text-slate-700 mb-1">ملاحظات</label>
+                                <input type="text" id="custNotesInput" placeholder="مثال: يطلب شهرياً سيل بلاستيك مبطط" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="submit" id="btnSubmitCustForm" class="flex-1 bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-3 rounded-xl shadow cursor-pointer">
+                                    + حفظ العميل
+                                </button>
+                                <button type="button" id="btnCancelCustEdit" onclick="resetCustomerForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-3 px-4 rounded-xl cursor-pointer">
+                                    إلغاء
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- تسجيل طلب بيع جديد بسعر بيع حر لكل طلب -->
+                    <div class="lg:col-span-7 bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200">
+                        <div class="pb-3 mb-4 border-b border-slate-100">
+                            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">تسجيل طلب بيع جديد</h2>
+                            <p class="text-xs text-slate-500">اختيار الصنف ينزل سعر الشراء تلقائياً، وسعر البيع حر لكل عميل (مثلاً 3.00 ج.م أو 3.50 ج.م)</p>
+                        </div>
+
+                        <form id="quickOrderForm" onsubmit="handleSaveOrder(event)" class="space-y-4">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                                <div>
+                                    <label for="orderCustomerSelect" class="block text-xs font-bold text-slate-700 mb-1">اختر العميل *</label>
+                                    <select id="orderCustomerSelect" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800"></select>
+                                </div>
+
+                                <div>
+                                    <label for="orderProductSelect" class="block text-xs font-bold text-slate-700 mb-1">اختر الصنف *</label>
+                                    <select id="orderProductSelect" onchange="syncSelectedProductPrice()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800"></select>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div>
+                                    <label for="orderQtyInput" class="block text-xs font-bold text-slate-700 mb-1">الكمية *</label>
+                                    <input type="number" id="orderQtyInput" min="1" step="1" value="100" oninput="updateLiveOrderProfit()" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-extrabold">
+                                </div>
+
+                                <div>
+                                    <label for="orderCostInput" class="block text-xs font-bold text-amber-700 mb-1">سعر الشراء (ج.م) *</label>
+                                    <input type="number" id="orderCostInput" min="0" step="0.01" oninput="updateLiveOrderProfit()" required class="w-full px-3 py-2.5 bg-amber-50/60 border border-amber-300 rounded-xl text-sm font-extrabold">
+                                </div>
+
+                                <div>
+                                    <label for="orderPriceInput" class="block text-xs font-bold text-emerald-700 mb-1">سعر البيع (حر - ج.م) *</label>
+                                    <input type="number" id="orderPriceInput" min="0" step="0.01" placeholder="مثلاً: 3 أو 3.50" oninput="updateLiveOrderProfit()" required class="w-full px-3 py-2.5 bg-emerald-50/60 border border-emerald-300 rounded-xl text-sm font-extrabold">
+                                </div>
+
+                                <div>
+                                    <label for="orderDateInput" class="block text-xs font-bold text-slate-700 mb-1">تاريخ الطلب *</label>
+                                    <input type="date" id="orderDateInput" required class="w-full px-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-center">
+                                <div>
+                                    <label for="orderNoteInput" class="block text-xs font-bold text-slate-700 mb-1">ملاحظات الطلب (اختياري)</label>
+                                    <input type="text" id="orderNoteInput" placeholder="مثال: سيل مرقم أو لون محدد" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                                </div>
+
+                                <div class="bg-navy-900 text-white p-3.5 rounded-xl flex items-center justify-between border border-cyan-500/20">
+                                    <div>
+                                        <span class="block text-[11px] text-slate-300">إجمالي البيع: <strong id="liveOrderSale" class="text-white">0 ج.م</strong></span>
+                                        <span class="block text-[11px] text-amber-300">إجمالي التكلفة: <strong id="liveOrderCost" class="text-white">0 ج.م</strong></span>
+                                    </div>
+                                    <div class="text-left">
+                                        <span class="block text-[10px] text-emerald-300 font-bold">ربح الطلب</span>
+                                        <span id="liveOrderProfit" class="text-base font-black text-emerald-400">0 ج.م</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="w-full bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-3.5 rounded-xl shadow cursor-pointer text-sm sm:text-base">
+                                حفظ الطلب وتسجيل الربح ✓
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- جدول العملاء مع بحث مباشر وتعديل وحذف -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-extrabold text-slate-900">قائمة العملاء</h3>
+                            <p class="text-xs text-slate-500">بحث فوري، تعديل، حذف، أو الانتقال لتذكير الواتساب</p>
+                        </div>
+                        <input type="text" id="customersTabSearchInput" oninput="renderCustomersTab()" placeholder="ابحث باسم العميل، الشركة، أو الرقم..." class="w-full sm:w-80 px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                    <th class="p-3">العميل</th>
+                                    <th class="p-3">الشركة / النشاط</th>
+                                    <th class="p-3">رقم الواتساب</th>
+                                    <th class="p-3">آخر طلبية</th>
+                                    <th class="p-3">إجمالي الطلبات</th>
+                                    <th class="p-3 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- التبويب 3: تذكير الواتساب -->
+            <!-- =============================================================== -->
+            <section id="panel-reminders" class="tab-panel space-y-6">
+                <div class="bg-gradient-to-br from-[#0B1320] to-[#131E32] text-white p-5 sm:p-6 rounded-2xl shadow-lg border border-cyan-500/25 space-y-4">
+                    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-extrabold">تذكير الواتساب الشهري للعملاء</h2>
+                            <p class="text-xs text-slate-300 mt-1">يعرض العملاء وعدد الأيام منذ آخر طلبية مع معاينة الرسالة وإرسال مباشر عبر واتساب أو تذكير جماعي</p>
+                        </div>
+                        <button type="button" onclick="openBatchReminderQueue()" class="bg-whatsapp-500 hover:bg-whatsapp-600 text-white font-extrabold py-3 px-5 rounded-xl shadow-lg text-xs sm:text-sm cursor-pointer shrink-0">
+                            🚀 بدء التذكير الجماعي للقائمة
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 pt-2">
+                        <div class="sm:col-span-5">
+                            <input type="text" id="reminderSearchInput" oninput="renderRemindersTab()" placeholder="ابحث باسم العميل، الشركة، أو الهاتف..." class="w-full px-4 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white">
+                        </div>
+                        <div class="sm:col-span-4">
+                            <select id="reminderStatusFilter" onchange="renderRemindersTab()" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-bold text-white">
+                                <option value="all">كل العملاء</option>
+                                <option value="due">مستحق تذكير (+25 يوم)</option>
+                                <option value="recent">طلب مؤخراً (أقل من 25 يوم)</option>
+                                <option value="none">بدون طلبات سابقة</option>
+                            </select>
+                        </div>
+                        <div class="sm:col-span-3">
+                            <input type="month" id="reminderMonthFilter" onchange="renderRemindersTab()" title="تصفية حسب شهر آخر طلب" class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-bold text-white">
+                        </div>
+                    </div>
+                </div>
+
+                <div id="remindersCardsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- التبويب 4: الأصناف وسعر الشراء -->
+            <!-- =============================================================== -->
+            <section id="panel-products" class="tab-panel space-y-6">
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="pb-3 mb-4 border-b border-slate-100">
+                        <h2 id="productFormHeading" class="text-base sm:text-lg font-extrabold text-slate-900">إضافة صنف جديد وتحديد سعر الشراء</h2>
+                        <p class="text-xs text-slate-500">يتم تحديد اسم الصنف وسعر الشراء للوحدة والوحدة فقط (بدون سعر بيع ثابت على الصنف)</p>
+                    </div>
+
+                    <form id="productSaveForm" onsubmit="handleSaveProduct(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+                        <input type="hidden" id="editProductIdInput">
+                        <div class="sm:col-span-5">
+                            <label for="prodNameInput" class="block text-xs font-bold text-slate-700 mb-1">اسم الصنف *</label>
+                            <input type="text" id="prodNameInput" required placeholder="مثال: سيل بلاستيك مبطط 30 سم" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div class="sm:col-span-3">
+                            <label for="prodCostInput" class="block text-xs font-bold text-amber-700 mb-1">سعر الشراء للوحدة (ج.م) *</label>
+                            <input type="number" id="prodCostInput" min="0" step="0.01" required placeholder="0.00" class="w-full px-3.5 py-2.5 bg-amber-50/50 border border-amber-300 rounded-xl text-sm font-extrabold">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="prodUnitInput" class="block text-xs font-bold text-slate-700 mb-1">الوحدة</label>
+                            <input type="text" id="prodUnitInput" value="قطعة" placeholder="قطعة / كيس / كرتونة" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+                        <div class="sm:col-span-2 flex gap-2">
+                            <button type="submit" id="btnSubmitProdForm" class="flex-1 bg-brand-600 hover:bg-brand-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow cursor-pointer">حفظ الصنف</button>
+                            <button type="button" id="btnResetProdForm" onclick="resetProductForm()" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold py-2.5 px-3 rounded-xl cursor-pointer">إلغاء</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">جدول الأصناف وأسعار الشراء</h3>
+                            <p class="text-xs text-slate-500">تعديل أو حذف أي صنف في أي وقت</p>
+                        </div>
+                        <span id="productsCountBadge" class="bg-sky-50 text-brand-700 border border-sky-200 text-xs font-extrabold px-3 py-1 rounded-full">0 أصناف</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                    <th class="p-3">#</th>
+                                    <th class="p-3">اسم الصنف</th>
+                                    <th class="p-3">الوحدة</th>
+                                    <th class="p-3">سعر الشراء للوحدة</th>
+                                    <th class="p-3 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productsTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- التبويب 5: المصروفات والإعلانات -->
+            <!-- =============================================================== -->
+            <section id="panel-expenses" class="tab-panel space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200">
+                        <span class="text-xs font-bold text-amber-700">إعلانات ممولة</span>
+                        <p id="expAdsTotalCard" class="text-2xl font-extrabold text-amber-600 mt-2">0 ج.م</p>
+                        <p class="text-xs text-slate-500 mt-1">مثال: إعلان ممول 3000 جنيه</p>
+                    </div>
+
+                    <div class="bg-white p-5 rounded-2xl shadow-sm border border-rose-200">
+                        <span class="text-xs font-bold text-rose-700">إجمالي المصروفات</span>
+                        <p id="expAllTotalCard" class="text-2xl font-extrabold text-rose-600 mt-2">0 ج.م</p>
+                        <p class="text-xs text-slate-500 mt-1">إعلانات + شحن + تشغيل</p>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-navy-900 to-navy-800 text-white p-5 rounded-2xl shadow-md border border-cyan-500/25">
+                        <span class="text-xs font-bold text-cyan-300">صافي الربح بعد المصروفات</span>
+                        <p id="expNetAfterCard" class="text-2xl font-extrabold text-emerald-400 mt-2">0 ج.م</p>
+                        <p class="text-xs text-slate-300 mt-1">ربح المبيعات ناقص المصروفات</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="pb-3 mb-4 border-b border-slate-100">
+                        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">إضافة مصروف أو إعلان ممول</h2>
+                        <p class="text-xs text-slate-500">سجّل الإعلانات الممولة أو مصاريف الشحن والتشغيل ليتم خصمها تلقائياً من ربح المبيعات</p>
+                    </div>
+
+                    <form id="expenseSaveForm" onsubmit="handleSaveExpense(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-end">
+                        <div class="sm:col-span-3">
+                            <label for="expCategorySelect" class="block text-xs font-bold text-slate-700 mb-1">الفئة *</label>
+                            <select id="expCategorySelect" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800">
+                                <option value="إعلان ممول">إعلان ممول</option>
+                                <option value="شحن وتوصيل">شحن وتوصيل</option>
+                                <option value="تشغيل وخامات">تشغيل وخامات</option>
+                                <option value="أخرى">أخرى</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-3">
+                            <label for="expAmountInput" class="block text-xs font-bold text-rose-700 mb-1">المبلغ (ج.م) *</label>
+                            <input type="number" id="expAmountInput" min="0.01" step="0.01" required placeholder="مثال: 3000" class="w-full px-3.5 py-2.5 bg-rose-50/50 border border-rose-300 rounded-xl text-sm font-extrabold">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="expDateInput" class="block text-xs font-bold text-slate-700 mb-1">التاريخ *</label>
+                            <input type="date" id="expDateInput" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <label for="expNoteInput" class="block text-xs font-bold text-slate-700 mb-1">ملاحظات</label>
+                            <input type="text" id="expNoteInput" placeholder="تفاصيل المصروف" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm">
+                        </div>
+
+                        <div class="sm:col-span-2">
+                            <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white font-extrabold py-2.5 px-4 rounded-xl shadow cursor-pointer text-sm">
+                                + إضافة المصروف
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 mb-4 border-b border-slate-100">
+                        <div>
+                            <h3 class="text-base font-extrabold text-slate-900">سجل المصروفات والإعلانات</h3>
+                            <p class="text-xs text-slate-500">إمكانية التصفية حسب الشهر أو حذف أي بند</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <input type="month" id="expMonthFilterInput" onchange="renderExpensesTab()" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800">
+                            <button type="button" onclick="clearExpenseMonthFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">
+                                كل الشهور
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                    <th class="p-3">التاريخ</th>
+                                    <th class="p-3">الفئة</th>
+                                    <th class="p-3">ملاحظات</th>
+                                    <th class="p-3">المبلغ</th>
+                                    <th class="p-3 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expensesTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- التبويب 6: الإعدادات والمزامنة -->
+            <!-- =============================================================== -->
+            <section id="panel-settings" class="tab-panel space-y-6">
+                <!-- تغيير اسم المستخدم وكلمة المرور -->
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                        <div>
+                            <span class="bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold px-2.5 py-0.5 rounded-full">تشفير SHA-256</span>
+                            <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">تغيير اسم المستخدم وكلمة المرور</h2>
+                            <p class="text-xs text-slate-500">يتم تحديث بيانات الدخول المشفرة دون إعادة طلب شاشة الإعداد لأول مرة</p>
+                        </div>
+                        <button type="button" onclick="lockApplicationNow()" class="bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+                            🔒 قفل البرنامج
+                        </button>
+                    </div>
+
+                    <form id="changeCredentialsForm" onsubmit="handleChangeCredentials(event)" class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl">
+                        <div class="md:col-span-2">
+                            <label for="currentPwdInput" class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الحالية *</label>
+                            <div class="relative">
+                                <input type="password" id="currentPwdInput" required placeholder="أدخل كلمة المرور الحالية" class="w-full px-3.5 py-2.5 pl-14 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                <button type="button" onclick="togglePasswordVisibility('currentPwdInput', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-brand-700 font-bold cursor-pointer">إظهار</button>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="newUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">اسم المستخدم الجديد *</label>
+                            <input type="text" id="newUsernameInput" required placeholder="اكتب اسم المستخدم الجديد" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                        </div>
+
+                        <div>
+                            <label for="newPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الجديدة *</label>
+                            <div class="relative">
+                                <input type="password" id="newPasswordInput" required minlength="4" placeholder="اكتب كلمة المرور الجديدة" class="w-full px-3.5 py-2.5 pl-14 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                                <button type="button" onclick="togglePasswordVisibility('newPasswordInput', this)" class="absolute left-3 top-1/2 -translate-y-1/2 text-xs text-brand-700 font-bold cursor-pointer">إظهار</button>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label for="confirmNewPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">تأكيد كلمة المرور الجديدة *</label>
+                            <input type="password" id="confirmNewPasswordInput" required minlength="4" placeholder="أعد كتابة كلمة المرور الجديدة" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <button type="submit" class="bg-navy-900 hover:bg-navy-800 text-white font-extrabold py-3 px-6 rounded-xl shadow cursor-pointer text-sm">
+                                حفظ وتشفير بيانات الدخول الجديدة ✓
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- النسخ الاحتياطي والمزامنة السحابية الاختيارية -->
+                <div class="bg-gradient-to-br from-[#0B1320] to-[#131E32] text-white p-6 rounded-2xl shadow-lg border border-cyan-500/30 space-y-5">
+                    <div>
+                        <span class="bg-cyan-500/20 text-cyan-300 border border-cyan-400/30 text-xs font-bold px-3 py-1 rounded-full">نسخ احتياطي JSON + مزامنة سحابية اختيارية</span>
+                        <h3 class="text-lg sm:text-xl font-extrabold mt-2">النسخ الاحتياطي ورابط المزامنة السحابية</h3>
+                        <p class="text-xs text-slate-300 mt-1">يمكنك العمل فوراً على التخزين المحلي وتصدير/استيراد ملف JSON في أي وقت، أو ربط رابط Google Apps Script Web App للمزامنة السحابية بأمان.</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-2.5">
+                        <input type="url" id="cloudSyncUrlInput" placeholder="اختياري: https://script.google.com/macros/s/.../exec" dir="ltr" class="flex-1 px-4 py-3 bg-slate-950 border border-cyan-500/40 rounded-xl text-xs sm:text-sm text-cyan-200 font-mono">
+                        <button type="button" onclick="saveCloudSyncUrlAndPull()" class="bg-brand-600 hover:bg-brand-500 text-white font-extrabold px-5 py-3 rounded-xl text-xs sm:text-sm cursor-pointer whitespace-nowrap">
+                            حفظ ومزامنة ☁️
+                        </button>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-700">
+                        <span id="cloudSyncStatusNote" class="text-xs text-slate-400">الحالة: التخزين المحلي نشط وجاهز</span>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="exportBackupJSON()" class="bg-white/10 hover:bg-white/20 text-white text-xs font-bold px-4 py-2.5 rounded-xl border border-white/15 cursor-pointer">
+                                تحميل نسخة JSON
+                            </button>
+                            <label class="bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold px-4 py-2.5 rounded-xl cursor-pointer">
+                                <span>استرجاع نسخة JSON</span>
+                                <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="resetSampleDataNow()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold px-4 py-2.5 rounded-xl border border-slate-600 cursor-pointer">
+                                استعادة العينات الافتراضية
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- النوافذ المنبثقة (تذكير واتساب فردي / تذكير واتساب جماعي) -->
+    <!-- ===================================================================== -->
+    <div id="whatsappReminderModal" class="overlay-hidden fixed inset-0 bg-slate-950/70 z-40 items-center justify-center p-4">
+        <div class="bg-white w-full max-w-lg rounded-2xl shadow-2xl overflow-hidden">
+            <div class="bg-emerald-700 text-white px-6 py-4 flex justify-between items-center">
+                <div>
+                    <h3 class="font-extrabold text-base">تذكير العميل عبر واتساب</h3>
+                    <p id="waModalClientInfo" class="text-xs text-emerald-100">-</p>
+                </div>
+                <button type="button" onclick="closeWhatsappModal()" class="text-emerald-200 hover:text-white text-2xl font-bold cursor-pointer leading-none">×</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-900 flex justify-between items-center">
+                    <span>رقم الواتساب: <strong id="waModalPhone" dir="ltr"></strong></span>
+                    <span id="waModalOrderTag" class="bg-white px-2.5 py-1 rounded-lg font-bold text-emerald-700 border border-emerald-200"></span>
+                </div>
+                <div>
+                    <label for="waModalTextarea" class="block text-xs font-bold text-slate-700 mb-1">نص الرسالة (قابل للتعديل والنسخ):</label>
+                    <textarea id="waModalTextarea" oninput="updateWaDirectHref()" rows="6" class="w-full p-3.5 bg-slate-50 border border-slate-300 rounded-xl text-sm leading-relaxed"></textarea>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <a id="waModalSendLink" href="#" target="_blank" rel="noopener noreferrer" onclick="closeWhatsappModal()" class="flex-1 bg-whatsapp-500 hover:bg-whatsapp-600 text-white font-extrabold py-3 px-4 rounded-xl shadow text-center">
+                        فتح واتساب وإرسال فوراً 💬
+                    </a>
+                    <button type="button" onclick="copyWaModalText()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3 px-4 rounded-xl cursor-pointer">
+                        نسخ النص
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="batchReminderModal" class="overlay-hidden fixed inset-0 bg-slate-950/75 z-40 items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-navy-900 text-white px-6 py-4 flex justify-between items-center border-b border-cyan-500/30">
+                <div>
+                    <h3 class="font-extrabold text-base">تذكير واتساب جماعي</h3>
+                    <p id="batchStepText" class="text-xs text-cyan-300">العميل 1 من 1</p>
+                </div>
+                <button type="button" onclick="closeBatchModal()" class="text-slate-400 hover:text-white text-2xl font-bold cursor-pointer leading-none">×</button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+                    <div id="batchBarFill" class="bg-whatsapp-500 h-full transition-all duration-200" style="width: 0%"></div>
+                </div>
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <h4 id="batchClientName" class="font-extrabold text-lg text-slate-900">-</h4>
+                            <p id="batchClientCompany" class="text-xs font-bold text-brand-700">-</p>
+                        </div>
+                        <span id="batchClientPhone" class="bg-white px-3 py-1 rounded-xl border border-slate-200 text-xs font-bold text-slate-700" dir="ltr">-</span>
+                    </div>
+                    <div class="pt-2 border-t border-slate-200">
+                        <span class="block text-[11px] font-bold text-slate-500 mb-1">رسالة التذكير المخصصة:</span>
+                        <div id="batchClientMsgBox" class="bg-white p-3 rounded-xl border border-slate-200 text-xs text-slate-700 whitespace-pre-line leading-relaxed max-h-36 overflow-y-auto"></div>
+                    </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <button type="button" onclick="sendCurrentBatchAndAdvance()" class="flex-1 bg-whatsapp-500 hover:bg-whatsapp-600 text-white font-extrabold py-3.5 px-5 rounded-xl shadow-lg text-sm cursor-pointer">
+                        إرسال عبر واتساب والتالي ←
+                    </button>
+                    <button type="button" onclick="copyCurrentBatchMessage()" class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold py-3.5 px-4 rounded-xl text-sm cursor-pointer">
+                        نسخ الرسالة
+                    </button>
+                    <button type="button" onclick="skipCurrentBatchItem()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3.5 px-4 rounded-xl text-sm cursor-pointer">
+                        تخطي
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة تنبيه سريعة -->
+    <div id="appToast" class="fixed bottom-5 left-5 z-50 transform translate-y-24 opacity-0 transition-all duration-200 pointer-events-none">
+        <div class="bg-navy-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 border border-cyan-500/30">
+            <span id="appToastIcon" class="text-emerald-400 font-black">✓</span>
+            <span id="appToastText" class="text-sm font-bold">تم الحفظ بنجاح</span>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            const LS_AUTH_HASH_KEY = 'abdallh_gazzaz_auth_hash_v3';
+            const LS_DATA_KEY      = 'abdallh_gazzaz_data_v8';
+            const LS_LOGO_KEY      = 'abdallh_gazzaz_logo_v8';
+            const LS_SYNC_URL_KEY  = 'abdallh_gazzaz_sync_url_v8';
+
+            let isAuthenticated = false;
+            let reminderQueue = [];
+            let reminderQueueIdx = 0;
+            let activeSingleWaPhone = '';
+            let toastTimer = null;
+
+            let appState = {
+                updatedAt: Date.now(),
+                authHashes: null,
+                products: [],
+                customers: [],
+                orders: [],
+                expenses: []
+            };
+
+            // =================================================================
+            // الأدوات المساعدة الآمنة
+            // =================================================================
+            function showToast(message, isError) {
+                try {
+                    const box = document.getElementById('appToast');
+                    const icon = document.getElementById('appToastIcon');
+                    const txt = document.getElementById('appToastText');
+                    if (!box || !txt) return;
+                    txt.textContent = String(message || '');
+                    if (icon) {
+                        icon.textContent = isError ? '!' : '✓';
+                        icon.className = isError ? 'text-rose-400 font-black' : 'text-emerald-400 font-black';
+                    }
+                    box.classList.remove('translate-y-24', 'opacity-0');
+                    clearTimeout(toastTimer);
+                    toastTimer = setTimeout(function () {
+                        box.classList.add('translate-y-24', 'opacity-0');
+                    }, 3000);
+                } catch (e) {}
+            }
+
+            function esc(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function money(val) {
+                const n = Number(val || 0);
+                return (isNaN(n) ? 0 : n).toLocaleString('ar-EG', { minimumFractionDigits: 0, maximumFractionDigits: 2 }) + ' ج.م';
+            }
+
+            function isoDate(d) {
+                const dt = d instanceof Date ? d : new Date();
+                const y = dt.getFullYear();
+                const m = String(dt.getMonth() + 1).padStart(2, '0');
+                const day = String(dt.getDate()).padStart(2, '0');
+                return y + '-' + m + '-' + day;
+            }
+
+            function arDate(iso) {
+                if (!iso) return '-';
+                const parts = String(iso).split('-');
+                return parts.length === 3 ? parts[2] + '/' + parts[1] + '/' + parts[0] : String(iso);
+            }
+
+            function calcDaysSince(iso) {
+                if (!iso) return null;
+                const dt = new Date(String(iso) + 'T00:00:00');
+                if (isNaN(dt.getTime())) return null;
+                const now = new Date();
+                now.setHours(0, 0, 0, 0);
+                return Math.floor((now - dt) / 86400000);
+            }
+
+            function normalizeWhatsAppPhone(phone) {
+                let p = String(phone || '').replace(/\D/g, '');
+                if (p.startsWith('01') && p.length === 11) p = '2' + p;
+                else if (p.startsWith('00')) p = p.substring(2);
+                return p;
+            }
+
+            function setOverlayOpen(el, open) {
+                if (!el) return;
+                if (open) el.classList.remove('overlay-hidden');
+                else el.classList.add('overlay-hidden');
+            }
+
+            // =================================================================
+            // تشفير SHA-256 وتثبيت الحساب لمرة واحدة فقط
+            // =================================================================
+            function fallbackSha256Hex(str) {
+                function rotr(n, x) { return (x >>> n) | (x << (32 - n)); }
+                const utf8 = unescape(encodeURIComponent(String(str)));
+                const words = [];
+                for (let i = 0; i < utf8.length; i += 4) {
+                    words.push(
+                        ((utf8.charCodeAt(i) || 0) << 24) |
+                        ((utf8.charCodeAt(i + 1) || 0) << 16) |
+                        ((utf8.charCodeAt(i + 2) || 0) << 8) |
+                        (utf8.charCodeAt(i + 3) || 0)
+                    );
+                }
+                const bitLen = utf8.length * 8;
+                words[utf8.length >> 2] = (words[utf8.length >> 2] || 0) | (0x80 << (24 - (utf8.length % 4) * 8));
+                const k = [
+                    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+                    0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+                    0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+                    0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+                    0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+                    0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+                    0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+                    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+                ];
+                while (((words.length + 2) % 16) !== 0) words.push(0);
+                words.push(Math.floor(bitLen / 0x100000000));
+                words.push(bitLen >>> 0);
+
+                let h0 = 0x6a09e667, h1 = 0xbb67ae85, h2 = 0x3c6ef372, h3 = 0xa54ff53a;
+                let h4 = 0x510e527f, h5 = 0x9b05688c, h6 = 0x1f83d9ab, h7 = 0x5be0cd19;
+
+                for (let i = 0; i < words.length; i += 16) {
+                    const w = new Array(64);
+                    for (let t = 0; t < 16; t++) w[t] = words[i + t] || 0;
+                    for (let t = 16; t < 64; t++) {
+                        const s0 = rotr(7, w[t - 15]) ^ rotr(18, w[t - 15]) ^ (w[t - 15] >>> 3);
+                        const s1 = rotr(17, w[t - 2]) ^ rotr(19, w[t - 2]) ^ (w[t - 2] >>> 10);
+                        w[t] = (w[t - 16] + s0 + w[t - 7] + s1) >>> 0;
+                    }
+                    let a = h0, b = h1, c = h2, d = h3, e = h4, f = h5, g = h6, h = h7;
+                    for (let t = 0; t < 64; t++) {
+                        const S1 = rotr(6, e) ^ rotr(11, e) ^ rotr(25, e);
+                        const ch = (e & f) ^ ((~e) & g);
+                        const temp1 = (h + S1 + ch + k[t] + w[t]) >>> 0;
+                        const S0 = rotr(2, a) ^ rotr(13, a) ^ rotr(22, a);
+                        const maj = (a & b) ^ (a & c) ^ (b & c);
+                        const temp2 = (S0 + maj) >>> 0;
+                        h = g; g = f; f = e; e = (d + temp1) >>> 0;
+                        d = c; c = b; b = a; a = (temp1 + temp2) >>> 0;
+                    }
+                    h0 = (h0 + a) >>> 0; h1 = (h1 + b) >>> 0; h2 = (h2 + c) >>> 0; h3 = (h3 + d) >>> 0;
+                    h4 = (h4 + e) >>> 0; h5 = (h5 + f) >>> 0; h6 = (h6 + g) >>> 0; h7 = (h7 + h) >>> 0;
+                }
+                return [h0, h1, h2, h3, h4, h5, h6, h7]
+                    .map(function (v) { return (v >>> 0).toString(16).padStart(8, '0'); })
+                    .join('');
+            }
+
+            async function sha256Hex(plainText) {
+                const txt = String(plainText);
+                try {
+                    if (window.crypto && window.crypto.subtle && typeof TextEncoder !== 'undefined') {
+                        const buf = await window.crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+                        return Array.from(new Uint8Array(buf))
+                            .map(function (b) { return b.toString(16).padStart(2, '0'); })
+                            .join('');
+                    }
+                } catch (e) {}
+                return fallbackSha256Hex(txt);
+            }
+
+            function readSavedAuthHashes() {
+                try {
+                    const raw = localStorage.getItem(LS_AUTH_HASH_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && parsed.usernameHash && parsed.passwordHash) return parsed;
+                    }
+                } catch (e) {}
+                if (appState && appState.authHashes && appState.authHashes.usernameHash && appState.authHashes.passwordHash) {
+                    return appState.authHashes;
+                }
+                return null;
+            }
+
+            function writeSavedAuthHashes(usernameHash, passwordHash) {
+                const obj = {
+                    usernameHash: usernameHash,
+                    passwordHash: passwordHash,
+                    configuredOnce: true,
+                    updatedAt: Date.now()
+                };
+                appState.authHashes = obj;
+                try {
+                    localStorage.setItem(LS_AUTH_HASH_KEY, JSON.stringify(obj));
+                } catch (e) {}
+                persistAppState(true);
+            }
+
+            function syncLockGate() {
+                try {
+                    const overlay = document.getElementById('authGateOverlay');
+                    const setupForm = document.getElementById('firstTimeSetupForm');
+                    const loginForm = document.getElementById('secureLoginForm');
+                    if (!overlay || !setupForm || !loginForm) return;
+
+                    if (isAuthenticated) {
+                        setOverlayOpen(overlay, false);
+                        return;
+                    }
+
+                    const saved = readSavedAuthHashes();
+                    if (!saved) {
+                        setupForm.classList.remove('hidden');
+                        loginForm.classList.add('hidden');
+                        setOverlayOpen(overlay, true);
+                    } else {
+                        setupForm.classList.add('hidden');
+                        loginForm.classList.remove('hidden');
+                        setOverlayOpen(overlay, true);
+                    }
+                } catch (e) {}
+            }
+
+            window.togglePasswordVisibility = function (inputId, btn) {
+                try {
+                    const inp = document.getElementById(inputId);
+                    if (!inp) return;
+                    if (inp.type === 'password') {
+                        inp.type = 'text';
+                        if (btn) btn.textContent = 'إخفاء';
+                    } else {
+                        inp.type = 'password';
+                        if (btn) btn.textContent = 'إظهار';
+                    }
+                } catch (e) {}
+            };
+
+            window.handleFirstTimeSetup = async function (e) {
+                e.preventDefault();
+                try {
+                    const errBox = document.getElementById('setupErrorBox');
+                    if (errBox) errBox.classList.add('hidden');
+
+                    const u = (document.getElementById('setupUsernameInput').value || '').trim();
+                    const p = document.getElementById('setupPasswordInput').value || '';
+                    const cp = document.getElementById('setupConfirmPasswordInput').value || '';
+
+                    if (u.length < 2) {
+                        if (errBox) { errBox.textContent = 'يرجى إدخال اسم مستخدم (حرفين على الأقل).'; errBox.classList.remove('hidden'); }
+                        return;
+                    }
+                    if (p.length < 4) {
+                        if (errBox) { errBox.textContent = 'كلمة المرور يجب أن تكون 4 أحرف أو أرقام على الأقل.'; errBox.classList.remove('hidden'); }
+                        return;
+                    }
+                    if (p !== cp) {
+                        if (errBox) { errBox.textContent = 'كلمة المرور وتأكيدها غير متطابقين.'; errBox.classList.remove('hidden'); }
+                        return;
+                    }
+
+                    const uHash = await sha256Hex(u.toLowerCase());
+                    const pHash = await sha256Hex(p);
+                    writeSavedAuthHashes(uHash, pHash);
+
+                    document.getElementById('firstTimeSetupForm').reset();
+                    isAuthenticated = true;
+                    syncLockGate();
+                    renderAllTabs();
+                    showToast('تم تثبيت اسم المستخدم وكلمة المرور بنجاح');
+                } catch (err) {
+                    showToast('تعذر حفظ بيانات الدخول', true);
+                }
+            };
+
+            window.handleSecureLogin = async function (e) {
+                e.preventDefault();
+                try {
+                    const errBox = document.getElementById('loginErrorBox');
+                    if (errBox) errBox.classList.add('hidden');
+
+                    const saved = readSavedAuthHashes();
+                    if (!saved) {
+                        syncLockGate();
+                        return;
+                    }
+
+                    const u = (document.getElementById('loginUsernameInput').value || '').trim();
+                    const p = document.getElementById('loginPasswordInput').value || '';
+
+                    const uHash = await sha256Hex(u.toLowerCase());
+                    const pHash = await sha256Hex(p);
+
+                    if (uHash === saved.usernameHash && pHash === saved.passwordHash) {
+                        document.getElementById('secureLoginForm').reset();
+                        isAuthenticated = true;
+                        syncLockGate();
+                        renderAllTabs();
+                        showToast('مرحباً بك في ABDALLH GAZZAZ - SECURITY SEALS');
+                    } else {
+                        if (errBox) {
+                            errBox.textContent = 'اسم المستخدم أو كلمة المرور غير صحيحة.';
+                            errBox.classList.remove('hidden');
+                        }
+                        document.getElementById('loginPasswordInput').value = '';
+                    }
+                } catch (err) {
+                    showToast('حدث خطأ أثناء تسجيل الدخول', true);
+                }
+            };
+
+            window.lockApplicationNow = function () {
+                try {
+                    isAuthenticated = false;
+                    const errBox = document.getElementById('loginErrorBox');
+                    if (errBox) errBox.classList.add('hidden');
+                    const form = document.getElementById('secureLoginForm');
+                    if (form) form.reset();
+                    syncLockGate();
+                } catch (e) {}
+            };
+
+            window.handleChangeCredentials = async function (e) {
+                e.preventDefault();
+                try {
+                    const saved = readSavedAuthHashes();
+                    if (!saved) return;
+
+                    const curPwd = document.getElementById('currentPwdInput').value || '';
+                    const newUser = (document.getElementById('newUsernameInput').value || '').trim();
+                    const newPwd = document.getElementById('newPasswordInput').value || '';
+                    const confPwd = document.getElementById('confirmNewPasswordInput').value || '';
+
+                    const curHash = await sha256Hex(curPwd);
+                    if (curHash !== saved.passwordHash) {
+                        showToast('كلمة المرور الحالية غير صحيحة', true);
+                        return;
+                    }
+                    if (newUser.length < 2) {
+                        showToast('اسم المستخدم الجديد قصير جداً', true);
+                        return;
+                    }
+                    if (newPwd.length < 4) {
+                        showToast('كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل', true);
+                        return;
+                    }
+                    if (newPwd !== confPwd) {
+                        showToast('كلمة المرور الجديدة وتأكيدها غير متطابقين', true);
+                        return;
+                    }
+
+                    const newUHash = await sha256Hex(newUser.toLowerCase());
+                    const newPHash = await sha256Hex(newPwd);
+                    writeSavedAuthHashes(newUHash, newPHash);
+
+                    document.getElementById('changeCredentialsForm').reset();
+                    showToast('تم تحديث اسم المستخدم وكلمة المرور بنجاح');
+                } catch (err) {
+                    showToast('تعذر تحديث بيانات الدخول', true);
+                }
+            };
+
+            // =================================================================
+            // البيانات الافتراضية، التخزين المحلي، والمزامنة السحابية الآمنة
+            // =================================================================
+            function buildDefaultSeed() {
+                const now = new Date();
+                const overdueDate = new Date(now.getTime() - 28 * 86400000);
+                const recentDate = new Date(now.getTime() - 7 * 86400000);
+
+                return {
+                    updatedAt: Date.now(),
+                    authHashes: readSavedAuthHashes(),
+                    products: [
+                        { id: 'item_flat_30', name: 'سيل بلاستيك مبطط 30 سم', cost: 1.25, unit: 'قطعة' },
+                        { id: 'item_wire_seal', name: 'سيل سلك معدني', cost: 3.40, unit: 'قطعة' },
+                        { id: 'item_meter_seal', name: 'سيل عدادات', cost: 0.90, unit: 'قطعة' },
+                        { id: 'item_bolt_seal', name: 'سيل حاويات Bolt Seal', cost: 14.50, unit: 'قطعة' }
+                    ],
+                    customers: [
+                        { id: 'cust_1', name: 'أ. طارق السعيد', company: 'شركة الدلتا للنقل والشحن', phone: '01001234567', notes: 'طلبية شهرية سيل مبطط' },
+                        { id: 'cust_2', name: 'م. كريم حسن', company: 'مجموعة القاهرة للتوزيع', phone: '01119876543', notes: 'سيل سلكي وعدادات' }
+                    ],
+                    orders: [
+                        { id: 'ord_1', customerId: 'cust_1', productId: 'item_flat_30', qty: 1000, costPrice: 1.25, sellPrice: 3.00, date: isoDate(overdueDate), note: 'سعر بيع 3.00 ج.م' },
+                        { id: 'ord_2', customerId: 'cust_2', productId: 'item_wire_seal', qty: 500, costPrice: 3.40, sellPrice: 5.50, date: isoDate(recentDate), note: 'سعر بيع 5.50 ج.م' }
+                    ],
+                    expenses: [
+                        { id: 'exp_1', category: 'إعلان ممول', amount: 3000, date: isoDate(now), note: 'إعلان ممول شهري' }
+                    ]
+                };
+            }
+
+            function persistAppState(pushCloud) {
+                try {
+                    appState.updatedAt = Date.now();
+                    appState.authHashes = readSavedAuthHashes();
+                    localStorage.setItem(LS_DATA_KEY, JSON.stringify(appState));
+                } catch (e) {}
+
+                if (pushCloud) {
+                    pushCloudPayloadSafely().catch(function () {});
+                }
+            }
+
+            function loadAppStateSafely() {
+                try {
+                    const raw = localStorage.getItem(LS_DATA_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (parsed && typeof parsed === 'object') {
+                            appState = {
+                                updatedAt: Number(parsed.updatedAt) || Date.now(),
+                                authHashes: parsed.authHashes || readSavedAuthHashes(),
+                                products: Array.isArray(parsed.products) ? parsed.products : [],
+                                customers: Array.isArray(parsed.customers) ? parsed.customers : [],
+                                orders: Array.isArray(parsed.orders) ? parsed.orders : [],
+                                expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+                            };
+                            return;
+                        }
+                    }
+                } catch (e) {}
+                appState = buildDefaultSeed();
+                persistAppState(false);
+            }
+
+            function getSavedSyncUrl() {
+                try {
+                    return (localStorage.getItem(LS_SYNC_URL_KEY) || '').trim();
+                } catch (e) {
+                    return '';
+                }
+            }
+
+            async function pushCloudPayloadSafely() {
+                const url = getSavedSyncUrl();
+                if (!url) return;
+                try {
+                    await fetch(url, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            state: appState,
+                            authHashes: readSavedAuthHashes()
+                        })
+                    });
+                    const note = document.getElementById('cloudSyncStatusNote');
+                    if (note) note.textContent = 'آخر مزامنة للسحابة: ' + new Date().toLocaleTimeString('ar-EG');
+                } catch (e) {}
+            }
+
+            window.saveCloudSyncUrlAndPull = async function () {
+                try {
+                    const inp = document.getElementById('cloudSyncUrlInput');
+                    const url = inp ? inp.value.trim() : '';
+                    try { localStorage.setItem(LS_SYNC_URL_KEY, url); } catch (e) {}
+
+                    const note = document.getElementById('cloudSyncStatusNote');
+                    if (!url) {
+                        if (note) note.textContent = 'الحالة: التخزين المحلي نشط (لم يتم إدخال رابط سحابي)';
+                        showToast('تم حفظ الإعداد (تخزين محلي)');
+                        return;
+                    }
+
+                    if (note) note.textContent = 'جاري المزامنة مع السحابة...';
+                    try {
+                        const res = await fetch(url);
+                        if (res && res.ok) {
+                            const remote = await res.json();
+                            if (remote && remote.state && Number(remote.state.updatedAt || 0) > Number(appState.updatedAt || 0)) {
+                                appState = {
+                                    updatedAt: Number(remote.state.updatedAt) || Date.now(),
+                                    authHashes: remote.authHashes || readSavedAuthHashes(),
+                                    products: Array.isArray(remote.state.products) ? remote.state.products : appState.products,
+                                    customers: Array.isArray(remote.state.customers) ? remote.state.customers : appState.customers,
+                                    orders: Array.isArray(remote.state.orders) ? remote.state.orders : appState.orders,
+                                    expenses: Array.isArray(remote.state.expenses) ? remote.state.expenses : appState.expenses
+                                };
+                                if (remote.authHashes && remote.authHashes.usernameHash && remote.authHashes.passwordHash) {
+                                    try { localStorage.setItem(LS_AUTH_HASH_KEY, JSON.stringify(remote.authHashes)); } catch (e) {}
+                                }
+                                persistAppState(false);
+                                renderAllTabs();
+                                if (note) note.textContent = 'تم جلب أحدث البيانات من السحابة: ' + new Date().toLocaleTimeString('ar-EG');
+                                showToast('تمت المزامنة وجلب البيانات من السحابة');
+                                return;
+                            }
+                        }
+                    } catch (fetchErr) {}
+
+                    await pushCloudPayloadSafely();
+                    if (note) note.textContent = 'تم حفظ الرابط ومزامنة البيانات: ' + new Date().toLocaleTimeString('ar-EG');
+                    showToast('تم حفظ رابط السحابة ومزامنة البيانات');
+                } catch (e) {
+                    showToast('تم حفظ الإعداد محلياً', false);
+                }
+            };
+
+            // =================================================================
+            // التنقل بين التبويبات الستة مع ضمان العرض الدائم
+            // =================================================================
+            window.switchTab = function (tabName) {
+                try {
+                    const targetTab = tabName || 'dashboard';
+                    document.querySelectorAll('.tab-btn').forEach(function (btn) {
+                        btn.classList.toggle('active', btn.getAttribute('data-tab') === targetTab);
+                    });
+                    document.querySelectorAll('.tab-panel').forEach(function (panel) {
+                        panel.classList.toggle('active', panel.id === 'panel-' + targetTab);
+                    });
+                    renderAllTabs();
+                } catch (e) {}
+            };
+
+            // =================================================================
+            // الحسابات المالية (المبيعات، تكلفة الشراء، ربح المبيعات، المصروفات، صافي الربح)
+            // =================================================================
+            function calcOrderAmounts(order) {
+                const qty = Number(order && order.qty ? order.qty : 0) || 0;
+                const costPrice = Number(order && order.costPrice ? order.costPrice : 0) || 0;
+                const sellPrice = Number(order && order.sellPrice ? order.sellPrice : 0) || 0;
+                const totalCost = qty * costPrice;
+                const totalRevenue = qty * sellPrice;
+                const grossProfit = totalRevenue - totalCost;
+                return { qty, costPrice, sellPrice, totalCost, totalRevenue, grossProfit };
+            }
+
+            function calcFinancialSummary(monthPrefix) {
+                const ordersList = Array.isArray(appState.orders) ? appState.orders : [];
+                const expensesList = Array.isArray(appState.expenses) ? appState.expenses : [];
+
+                const filteredOrders = ordersList.filter(function (o) {
+                    return !monthPrefix || String(o && o.date ? o.date : '').startsWith(monthPrefix);
+                });
+                const filteredExpenses = expensesList.filter(function (ex) {
+                    return !monthPrefix || String(ex && ex.date ? ex.date : '').startsWith(monthPrefix);
+                });
+
+                let totalRevenue = 0;
+                let totalCost = 0;
+                let grossProfit = 0;
+
+                filteredOrders.forEach(function (o) {
+                    const amt = calcOrderAmounts(o);
+                    totalRevenue += amt.totalRevenue;
+                    totalCost += amt.totalCost;
+                    grossProfit += amt.grossProfit;
+                });
+
+                let totalAds = 0;
+                let totalExpenses = 0;
+
+                filteredExpenses.forEach(function (ex) {
+                    const val = Number(ex && ex.amount ? ex.amount : 0) || 0;
+                    totalExpenses += val;
+                    if (ex && ex.category === 'إعلان ممول') {
+                        totalAds += val;
+                    }
+                });
+
+                const finalNetProfit = grossProfit - totalExpenses;
+                const netMargin = totalRevenue > 0 ? Math.round((finalNetProfit / totalRevenue) * 100) : 0;
+
+                return {
+                    ordersCount: filteredOrders.length,
+                    totalRevenue: totalRevenue,
+                    totalCost: totalCost,
+                    grossProfit: grossProfit,
+                    totalAds: totalAds,
+                    totalExpenses: totalExpenses,
+                    finalNetProfit: finalNetProfit,
+                    netMargin: netMargin,
+                    filteredOrders: filteredOrders
+                };
+            }
+
+            // =================================================================
+            // التبويب 1: لوحة التحكم والأرباح
+            // =================================================================
+            window.clearDashboardMonthFilter = function () {
+                try {
+                    const inp = document.getElementById('dashMonthFilterInput');
+                    if (inp) inp.value = '';
+                    renderDashboard();
+                } catch (e) {}
+            };
+
+            window.renderDashboard = function () {
+                try {
+                    const monthInp = document.getElementById('dashMonthFilterInput');
+                    const monthVal = monthInp ? monthInp.value : '';
+                    const fin = calcFinancialSummary(monthVal);
+
+                    // تحديث شارة الهيدر لصافي الربح بعد المصروفات
+                    const currentMonthFin = calcFinancialSummary(isoDate(new Date()).slice(0, 7));
+                    const badgeEl = document.getElementById('headerNetProfitBadge');
+                    if (badgeEl) {
+                        badgeEl.textContent = money(monthVal ? fin.finalNetProfit : currentMonthFin.finalNetProfit);
+                    }
+
+                    // تحديث شارة العملاء المستحقين للتذكير
+                    let overdueCount = 0;
+                    (appState.customers || []).forEach(function (c) {
+                        const info = getCustomerOrderStats(c.id);
+                        if (info.daysSince !== null && info.daysSince >= 25) overdueCount++;
+                    });
+                    const navBadge = document.getElementById('navBadgeOverdue');
+                    if (navBadge) {
+                        if (overdueCount > 0) {
+                            navBadge.textContent = String(overdueCount);
+                            navBadge.classList.remove('hidden');
+                        } else {
+                            navBadge.classList.add('hidden');
+                        }
+                    }
+
+                    const revEl = document.getElementById('dashRevenueTotal');
+                    const cntEl = document.getElementById('dashOrdersCountLabel');
+                    const costEl = document.getElementById('dashCostTotal');
+                    const grossEl = document.getElementById('dashGrossProfitTotal');
+                    const expEl = document.getElementById('dashExpensesTotal');
+                    const adsLbl = document.getElementById('dashAdsBreakdownLabel');
+                    const netEl = document.getElementById('dashFinalNetProfit');
+                    const marginEl = document.getElementById('dashNetMarginLabel');
+
+                    if (revEl) revEl.textContent = money(fin.totalRevenue);
+                    if (cntEl) cntEl.textContent = fin.ordersCount + ' طلبات';
+                    if (costEl) costEl.textContent = money(fin.totalCost);
+                    if (grossEl) grossEl.textContent = money(fin.grossProfit);
+                    if (expEl) expEl.textContent = money(fin.totalExpenses);
+                    if (adsLbl) adsLbl.textContent = 'إعلانات ممولة: ' + money(fin.totalAds);
+                    if (netEl) netEl.textContent = money(fin.finalNetProfit);
+                    if (marginEl) marginEl.textContent = 'هامش الربح النهائي: ' + fin.netMargin + '%';
+
+                    // جدول الملخص الشهري
+                    const sumBody = document.getElementById('monthlySummaryTableBody');
+                    if (sumBody) {
+                        const months = new Set();
+                        (appState.orders || []).forEach(function (o) {
+                            if (o && o.date && String(o.date).length >= 7) months.add(String(o.date).slice(0, 7));
+                        });
+                        (appState.expenses || []).forEach(function (ex) {
+                            if (ex && ex.date && String(ex.date).length >= 7) months.add(String(ex.date).slice(0, 7));
+                        });
+                        const sortedMonths = Array.from(months).sort().reverse();
+
+                        if (sortedMonths.length === 0) {
+                            sumBody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">لا توجد بيانات شهرية بعد</td></tr>';
+                        } else {
+                            sumBody.innerHTML = sortedMonths.map(function (mKey) {
+                                const mFin = calcFinancialSummary(mKey);
+                                return (
+                                    '<tr class="hover:bg-slate-50">' +
+                                    '<td class="p-3 font-extrabold text-slate-900" dir="ltr">' + esc(mKey) + '</td>' +
+                                    '<td class="p-3 font-bold text-slate-800">' + money(mFin.totalRevenue) + '</td>' +
+                                    '<td class="p-3 font-bold text-amber-700">' + money(mFin.totalCost) + '</td>' +
+                                    '<td class="p-3 font-bold text-brand-700">' + money(mFin.grossProfit) + '</td>' +
+                                    '<td class="p-3 font-bold text-rose-600">-' + money(mFin.totalExpenses) + '</td>' +
+                                    '<td class="p-3 font-black ' + (mFin.finalNetProfit >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + money(mFin.finalNetProfit) + '</td>' +
+                                    '</tr>'
+                                );
+                            }).join('');
+                        }
+                    }
+
+                    // جدول الطلبات
+                    const ordBody = document.getElementById('dashOrdersTableBody');
+                    if (ordBody) {
+                        const sortedOrders = fin.filteredOrders.slice().sort(function (a, b) {
+                            return String(b.date || '').localeCompare(String(a.date || ''));
+                        });
+                        if (sortedOrders.length === 0) {
+                            ordBody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400 font-bold">لا توجد طلبات مسجلة في هذه الفترة</td></tr>';
+                        } else {
+                            ordBody.innerHTML = sortedOrders.map(function (o) {
+                                const cust = (appState.customers || []).find(function (c) { return c.id === o.customerId; });
+                                const prod = (appState.products || []).find(function (p) { return p.id === o.productId; });
+                                const amt = calcOrderAmounts(o);
+                                return (
+                                    '<tr class="hover:bg-slate-50">' +
+                                    '<td class="p-3 font-semibold text-slate-600">' + arDate(o.date) + '</td>' +
+                                    '<td class="p-3 font-bold text-slate-900">' + esc(cust ? (cust.name + ' - ' + cust.company) : 'عميل') + '</td>' +
+                                    '<td class="p-3 text-slate-700">' + esc(prod ? prod.name : 'صنف') + '</td>' +
+                                    '<td class="p-3 font-bold">' + amt.qty.toLocaleString('ar-EG') + '</td>' +
+                                    '<td class="p-3 text-amber-700 font-semibold">' + money(amt.costPrice) + '</td>' +
+                                    '<td class="p-3 text-slate-800 font-bold">' + money(amt.sellPrice) + '</td>' +
+                                    '<td class="p-3 text-emerald-600 font-extrabold">+' + money(amt.grossProfit) + '</td>' +
+                                    '<td class="p-3 text-center"><button type="button" onclick="deleteOrderItem(\'' + esc(o.id) + '\')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">حذف</button></td>' +
+                                    '</tr>'
+                                );
+                            }).join('');
+                        }
+                    }
+                } catch (e) {}
+            };
+
+            window.deleteOrderItem = function (orderId) {
+                try {
+                    appState.orders = (appState.orders || []).filter(function (o) { return o.id !== orderId; });
+                    persistAppState(true);
+                    renderAllTabs();
+                    showToast('تم حذف الطلب');
+                } catch (e) {}
+            };
+
+            // =================================================================
+            // التبويب 2: العملاء والطلبات (إضافة / تعديل / حذف + تسجيل طلب بسعر بيع حر)
+            // =================================================================
+            function getCustomerOrderStats(customerId) {
+                const orders = (appState.orders || [])
+                    .filter(function (o) { return o.customerId === customerId; })
+                    .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+
+                if (orders.length === 0) {
+                    return { lastOrder: null, daysSince: null, totalQty: 0, ordersCount: 0 };
+                }
+                const lastOrder = orders[0];
+                const daysSince = calcDaysSince(lastOrder.date);
+                const totalQty = orders.reduce(function (sum, o) { return sum + (Number(o.qty) || 0); }, 0);
+                return { lastOrder: lastOrder, daysSince: daysSince, totalQty: totalQty, ordersCount: orders.length };
+            }
+
+            window.populateOrderFormSelects = function () {
+                try {
+                    const cSel = document.getElementById('orderCustomerSelect');
+                    const pSel = document.getElementById('orderProductSelect');
+                    if (!cSel || !pSel) return;
+
+                    const prevC = cSel.value;
+                    const prevP = pSel.value;
+                    const customers = Array.isArray(appState.customers) ? appState.customers : [];
+                    const products = Array.isArray(appState.products) ? appState.products : [];
+
+                    cSel.innerHTML = customers.length
+                        ? customers.map(function (c) {
+                            return '<option value="' + esc(c.id) + '">' + esc(c.name) + ' (' + esc(c.company) + ')</option>';
+                        }).join('')
+                        : '<option value="">-- أضف عميلاً أولاً --</option>';
+
+                    pSel.innerHTML = products.length
+                        ? products.map(function (p) {
+                            return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (شراء: ' + money(p.cost) + ')</option>';
+                        }).join('')
+                        : '<option value="">-- أضف صنفاً أولاً --</option>';
+
+                    if (prevC && customers.some(function (c) { return c.id === prevC; })) cSel.value = prevC;
+                    if (prevP && products.some(function (p) { return p.id === prevP; })) pSel.value = prevP;
+
+                    syncSelectedProductPrice();
+                } catch (e) {}
+            };
+
+            window.syncSelectedProductPrice = function () {
+                try {
+                    const pSel = document.getElementById('orderProductSelect');
+                    const costInp = document.getElementById('orderCostInput');
+                    if (!pSel || !costInp) return;
+                    const prod = (appState.products || []).find(function (p) { return p.id === pSel.value; });
+                    if (prod) {
+                        costInp.value = Number(prod.cost || 0);
+                    }
+                    updateLiveOrderProfit();
+                } catch (e) {}
+            };
+
+            window.updateLiveOrderProfit = function () {
+                try {
+                    const qty = parseFloat(document.getElementById('orderQtyInput').value) || 0;
+                    const costPrice = parseFloat(document.getElementById('orderCostInput').value) || 0;
+                    const sellPrice = parseFloat(document.getElementById('orderPriceInput').value) || 0;
+                    const amt = calcOrderAmounts({ qty: qty, costPrice: costPrice, sellPrice: sellPrice });
+
+                    const sEl = document.getElementById('liveOrderSale');
+                    const cEl = document.getElementById('liveOrderCost');
+                    const pEl = document.getElementById('liveOrderProfit');
+                    if (sEl) sEl.textContent = money(amt.totalRevenue);
+                    if (cEl) cEl.textContent = money(amt.totalCost);
+                    if (pEl) pEl.textContent = money(amt.grossProfit);
+                } catch (e) {}
+            };
+
+            window.handleSaveOrder = function (e) {
+                e.preventDefault();
+                try {
+                    const customerId = document.getElementById('orderCustomerSelect').value;
+                    const productId = document.getElementById('orderProductSelect').value;
+                    const qty = parseFloat(document.getElementById('orderQtyInput').value) || 0;
+                    const costPrice = parseFloat(document.getElementById('orderCostInput').value) || 0;
+                    const sellPrice = parseFloat(document.getElementById('orderPriceInput').value) || 0;
+                    const date = document.getElementById('orderDateInput').value || isoDate(new Date());
+                    const note = (document.getElementById('orderNoteInput').value || '').trim();
+
+                    if (!customerId || !productId || qty <= 0) {
+                        showToast('اختر العميل والصنف وأدخل كمية صحيحة', true);
+                        return;
+                    }
+
+                    appState.orders.unshift({
+                        id: 'ord_' + Date.now(),
+                        customerId: customerId,
+                        productId: productId,
+                        qty: qty,
+                        costPrice: costPrice,
+                        sellPrice: sellPrice,
+                        date: date,
+                        note: note
+                    });
+
+                    persistAppState(true);
+                    document.getElementById('orderPriceInput').value = '';
+                    document.getElementById('orderNoteInput').value = '';
+                    updateLiveOrderProfit();
+                    renderAllTabs();
+                    showToast('تم حفظ الطلب وحساب الربح بنجاح');
+                } catch (err) {
+                    showToast('تعذر حفظ الطلب', true);
+                }
+            };
+
+            window.handleSaveCustomer = function (e) {
+                e.preventDefault();
+                try {
+                    const editId = (document.getElementById('editCustomerIdInput').value || '').trim();
+                    const name = (document.getElementById('custNameInput').value || '').trim();
+                    const company = (document.getElementById('custCompanyInput').value || '').trim();
+                    const phone = (document.getElementById('custPhoneInput').value || '').trim();
+                    const notes = (document.getElementById('custNotesInput').value || '').trim();
+
+                    if (!name || !company || !phone) {
+                        showToast('يرجى إدخال اسم العميل والشركة ورقم الواتساب', true);
+                        return;
+                    }
+
+                    if (editId) {
+                        const idx = (appState.customers || []).findIndex(function (c) { return c.id === editId; });
+                        if (idx > -1) {
+                            appState.customers[idx] = Object.assign({}, appState.customers[idx], {
+                                name: name,
+                                company: company,
+                                phone: phone,
+                                notes: notes
+                            });
+                        }
+                        showToast('تم تحديث بيانات العميل');
+                    } else {
+                        const newId = 'cust_' + Date.now();
+                        appState.customers.unshift({
+                            id: newId,
+                            name: name,
+                            company: company,
+                            phone: phone,
+                            notes: notes
+                        });
+                        showToast('تم إضافة العميل بنجاح');
+                    }
+
+                    persistAppState(true);
+                    resetCustomerForm();
+                    renderAllTabs();
+                } catch (err) {
+                    showToast('تعذر حفظ بيانات العميل', true);
+                }
+            };
+
+            window.editCustomerItem = function (custId) {
+                try {
+                    const c = (appState.customers || []).find(function (x) { return x.id === custId; });
+                    if (!c) return;
+                    document.getElementById('customerFormTitle').textContent = 'تعديل بيانات العميل: ' + c.name;
+                    document.getElementById('editCustomerIdInput').value = c.id;
+                    document.getElementById('custNameInput').value = c.name || '';
+                    document.getElementById('custCompanyInput').value = c.company || '';
+                    document.getElementById('custPhoneInput').value = c.phone || '';
+                    document.getElementById('custNotesInput').value = c.notes || '';
+                    document.getElementById('btnSubmitCustForm').textContent = 'حفظ التعديل';
+                    document.getElementById('btnCancelCustEdit').classList.remove('hidden');
+                    document.getElementById('custNameInput').focus();
+                } catch (e) {}
+            };
+
+            window.resetCustomerForm = function () {
+                try {
+                    document.getElementById('customerFormTitle').textContent = 'إضافة عميل جديد';
+                    document.getElementById('customerSaveForm').reset();
+                    document.getElementById('editCustomerIdInput').value = '';
+                    document.getElementById('btnSubmitCustForm').textContent = '+ حفظ العميل';
+                    document.getElementById('btnCancelCustEdit').classList.add('hidden');
+                } catch (e) {}
+            };
+
+            window.deleteCustomerItem = function (custId) {
+                try {
+                    appState.customers = (appState.customers || []).filter(function (c) { return c.id !== custId; });
+                    persistAppState(true);
+                    renderAllTabs();
+                    showToast('تم حذف العميل');
+                } catch (e) {}
+            };
+
+            window.renderCustomersTab = function () {
+                try {
+                    const tbody = document.getElementById('customersTableBody');
+                    if (!tbody) return;
+
+                    const qInp = document.getElementById('customersTabSearchInput');
+                    const q = (qInp ? qInp.value : '').trim().toLowerCase();
+                    const customers = (appState.customers || []).filter(function (c) {
+                        if (!q) return true;
+                        return String(c.name || '').toLowerCase().includes(q) ||
+                            String(c.company || '').toLowerCase().includes(q) ||
+                            String(c.phone || '').toLowerCase().includes(q);
+                    });
+
+                    if (customers.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="6" class="p-8 text-center text-slate-400 font-bold">لا يوجد عملاء مطابقون للبحث</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = customers.map(function (c) {
+                        const stats = getCustomerOrderStats(c.id);
+                        let lastOrderText = 'لا توجد طلبات';
+                        if (stats.lastOrder) {
+                            const prod = (appState.products || []).find(function (p) { return p.id === stats.lastOrder.productId; });
+                            lastOrderText = (prod ? prod.name : 'صنف') + ' (' + arDate(stats.lastOrder.date) + ')';
+                        }
+
+                        return (
+                            '<tr class="hover:bg-slate-50">' +
+                            '<td class="p-3 font-extrabold text-slate-900">' + esc(c.name) + (c.notes ? '<div class="text-[11px] font-normal text-slate-500">' + esc(c.notes) + '</div>' : '') + '</td>' +
+                            '<td class="p-3 font-bold text-brand-700">' + esc(c.company) + '</td>' +
+                            '<td class="p-3 font-bold text-slate-700" dir="ltr">' + esc(c.phone) + '</td>' +
+                            '<td class="p-3 text-xs font-semibold text-slate-600">' + esc(lastOrderText) + '</td>' +
+                            '<td class="p-3 font-extrabold text-slate-800">' + stats.ordersCount + ' طلب (' + stats.totalQty.toLocaleString('ar-EG') + ')</td>' +
+                            '<td class="p-3 text-center">' +
+                            '<div class="inline-flex flex-wrap gap-1.5">' +
+                            '<button type="button" onclick="openSingleWhatsappModal(\'' + esc(c.id) + '\')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">واتساب</button>' +
+                            '<button type="button" onclick="editCustomerItem(\'' + esc(c.id) + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">تعديل</button>' +
+                            '<button type="button" onclick="deleteCustomerItem(\'' + esc(c.id) + '\')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-1.5 rounded-lg cursor-pointer">حذف</button>' +
+                            '</div>' +
+                            '</td>' +
+                            '</tr>'
+                        );
+                    }).join('');
+                } catch (e) {}
+            };
+
+            // =================================================================
+            // التبويب 3: تذكير الواتساب (فردي وجماعي + معاينة ونسخ وإرسال)
+            // =================================================================
+            function composeReminderMessage(customer, stats) {
+                const cName = customer && customer.name ? customer.name : 'عميلنا العزيز';
+                const cCompany = customer && customer.company ? customer.company : 'شركتكم الموقرة';
+                if (stats && stats.lastOrder) {
+                    const p = (appState.products || []).find(function (x) { return x.id === stats.lastOrder.productId; });
+                    const pName = p ? p.name : 'الأختام الأمنية';
+                    const pUnit = p ? p.unit : 'قطعة';
+                    const dStr = arDate(stats.lastOrder.date);
+                    return (
+                        'السلام عليكم يا ' + cName + ' 👋\n' +
+                        'مع حضرتك *عبدالله القزاز للأختام الأمنية (ABDALLH GAZZAZ)* 🚛\n\n' +
+                        'حبينا نطمن على مخزونكم في *' + cCompany + '* ونفكر حضرتك بآخر طلبية بتاريخ *' + dStr + '*:\n' +
+                        '• الصنف: *' + pName + '*\n' +
+                        '• الكمية: *' + stats.lastOrder.qty + ' ' + pUnit + '*\n\n' +
+                        'لو محتاجين نجهز لحضراتكم دفعة جديدة، بلغنا واحنا نجهزها فوراً ✨'
+                    );
+                }
+                return (
+                    'السلام عليكم يا ' + cName + ' 👋\n' +
+                    'مع حضرتك *عبدالله القزاز للأختام الأمنية (ABDALLH GAZZAZ)* 🚛\n' +
+                    'تشرفنا بتسجيل *' + cCompany + '* عندنا، وجاهزين لتوريد كافة الأختام الأمنية ومستلزمات التغليف بأعلى جودة وأسرع تسليم ✨'
+                );
+            }
+
+            function getFilteredRemindersList() {
+                const qInp = document.getElementById('reminderSearchInput');
+                const fSel = document.getElementById('reminderStatusFilter');
+                const mInp = document.getElementById('reminderMonthFilter');
+
+                const q = (qInp ? qInp.value : '').trim().toLowerCase();
+                const statusFilter = fSel ? fSel.value : 'all';
+                const monthFilter = mInp ? mInp.value : '';
+
+                const items = (appState.customers || []).map(function (c) {
+                    const stats = getCustomerOrderStats(c.id);
+                    const isDue = stats.daysSince !== null && stats.daysSince >= 25;
+                    return { customer: c, stats: stats, isDue: isDue };
+                });
+
+                items.sort(function (a, b) {
+                    if (a.isDue && !b.isDue) return -1;
+                    if (!a.isDue && b.isDue) return 1;
+                    return (b.stats.daysSince || 0) - (a.stats.daysSince || 0);
+                });
+
+                return items.filter(function (entry) {
+                    const c = entry.customer;
+                    const matchesText = !q ||
+                        String(c.name || '').toLowerCase().includes(q) ||
+                        String(c.company || '').toLowerCase().includes(q) ||
+                        String(c.phone || '').toLowerCase().includes(q);
+                    if (!matchesText) return false;
+
+                    if (statusFilter === 'due' && !entry.isDue) return false;
+                    if (statusFilter === 'recent' && !(entry.stats.daysSince !== null && entry.stats.daysSince < 25)) return false;
+                    if (statusFilter === 'none' && entry.stats.lastOrder !== null) return false;
+
+                    if (monthFilter) {
+                        if (!entry.stats.lastOrder || !String(entry.stats.lastOrder.date || '').startsWith(monthFilter)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                });
+            }
+
+            window.renderRemindersTab = function () {
+                try {
+                    const container = document.getElementById('remindersCardsContainer');
+                    if (!container) return;
+
+                    const list = getFilteredRemindersList();
+                    if (list.length === 0) {
+                        container.innerHTML =
+                            '<div class="col-span-full bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center space-y-2">' +
+                            '<p class="text-slate-600 font-extrabold text-base">لا يوجد عملاء مطابقون لمعايير التذكير الحالية</p>' +
+                            '<p class="text-xs text-slate-400">يمكنك إضافة عملاء وتسجيل طلبات لهم أو تغيير الفلتر لعرض جميع العملاء</p>' +
+                            '</div>';
+                        return;
+                    }
+
+                    container.innerHTML = list.map(function (entry) {
+                        const c = entry.customer;
+                        const stats = entry.stats;
+                        const isDue = entry.isDue;
+
+                        let lastItemText = 'لا توجد طلبات سابقة';
+                        let badgeHtml = '<span class="bg-slate-100 text-slate-600 text-xs font-bold px-2.5 py-1 rounded-full">جديد</span>';
+
+                        if (stats.lastOrder) {
+                            const prod = (appState.products || []).find(function (p) { return p.id === stats.lastOrder.productId; });
+                            lastItemText = (prod ? prod.name : 'صنف') + ' • ' + stats.lastOrder.qty + ' (' + arDate(stats.lastOrder.date) + ')';
+                            if (isDue) {
+                                badgeHtml = '<span class="bg-rose-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-full">مستحق تذكير (' + stats.daysSince + ' يوم)</span>';
+                            } else {
+                                badgeHtml = '<span class="bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold px-2.5 py-1 rounded-full">منذ ' + (stats.daysSince === 0 ? 'اليوم' : stats.daysSince + ' يوم') + '</span>';
+                            }
+                        }
+
+                        const msgPreview = composeReminderMessage(c, stats);
+
+                        return (
+                            '<div class="bg-white rounded-2xl shadow-sm border ' + (isDue ? 'border-rose-400 ring-2 ring-rose-500/20' : 'border-slate-200') + ' p-5 flex flex-col justify-between">' +
+                            '<div>' +
+                            '<div class="flex justify-between items-start gap-2 mb-3">' +
+                            '<div>' +
+                            '<h3 class="font-extrabold text-base text-slate-900">' + esc(c.name) + '</h3>' +
+                            '<p class="text-xs font-bold text-brand-700">' + esc(c.company) + '</p>' +
+                            '<p class="text-[11px] font-bold text-slate-500 mt-0.5" dir="ltr">' + esc(c.phone) + '</p>' +
+                            '</div>' +
+                            badgeHtml +
+                            '</div>' +
+                            '<div class="bg-slate-50 rounded-xl p-3 border border-slate-100 text-xs space-y-1.5 mb-3">' +
+                            '<div class="text-slate-700 font-semibold">' + esc(lastItemText) + '</div>' +
+                            '<div class="text-slate-500 whitespace-pre-line line-clamp-3 border-t border-slate-200 pt-1.5">' + esc(msgPreview) + '</div>' +
+                            '</div>' +
+                            '</div>' +
+                            '<button type="button" onclick="openSingleWhatsappModal(\'' + esc(c.id) + '\')" class="w-full ' + (isDue ? 'bg-whatsapp-500 hover:bg-whatsapp-600' : 'bg-emerald-600 hover:bg-emerald-700') + ' text-white font-extrabold py-2.5 px-4 rounded-xl text-xs sm:text-sm cursor-pointer shadow-sm">' +
+                            'إرسال تذكير واتساب 💬' +
+                            '</button>' +
+                            '</div>'
+                        );
+                    }).join('');
+                } catch (e) {}
+            };
+
+            window.openSingleWhatsappModal = function (custId) {
+                try {
+                    const c = (appState.customers || []).find(function (x) { return x.id === custId; });
+                    if (!c) return;
+                    const stats = getCustomerOrderStats(custId);
+                    activeSingleWaPhone = normalizeWhatsAppPhone(c.phone);
+
+                    document.getElementById('waModalClientInfo').textContent = c.name + ' - ' + c.company;
+                    document.getElementById('waModalPhone').textContent = c.phone;
+                    document.getElementById('waModalOrderTag').textContent = stats.lastOrder ? ('منذ ' + stats.daysSince + ' يوم') : 'عميل جديد';
+                    document.getElementById('waModalTextarea').value = composeReminderMessage(c, stats);
+                    updateWaDirectHref();
+
+                    setOverlayOpen(document.getElementById('whatsappReminderModal'), true);
+                } catch (e) {}
+            };
+
+            window.updateWaDirectHref = function () {
+                try {
+                    const txt = document.getElementById('waModalTextarea').value || '';
+                    const link = document.getElementById('waModalSendLink');
+                    if (link) {
+                        link.href = 'https://wa.me/' + activeSingleWaPhone + '?text=' + encodeURIComponent(txt);
+                    }
+                } catch (e) {}
+            };
+
+            window.closeWhatsappModal = function () {
+                setOverlayOpen(document.getElementById('whatsappReminderModal'), false);
+            };
+
+            window.copyWaModalText = function () {
+                try {
+                    const ta = document.getElementById('waModalTextarea');
+                    if (!ta) return;
+                    ta.select();
+                    ta.setSelectionRange(0, 99999);
+                    document.execCommand('copy');
+                    showToast('تم نسخ رسالة التذكير');
+                } catch (e) {}
+            };
+
+            window.openBatchReminderQueue = function () {
+                try {
+                    const filtered = getFilteredRemindersList();
+                    const list = filtered.length > 0
+                        ? filtered
+                        : (appState.customers || []).map(function (c) {
+                            return { customer: c, stats: getCustomerOrderStats(c.id), isDue: false };
+                        });
+
+                    if (list.length === 0) {
+                        showToast('لا يوجد عملاء متاحون للتذكير الجماعي', true);
+                        return;
+                    }
+
+                    reminderQueue = list.map(function (item) {
+                        return {
+                            customer: item.customer,
+                            message: composeReminderMessage(item.customer, item.stats)
+                        };
+                    });
+                    reminderQueueIdx = 0;
+                    renderBatchQueueStep();
+                    setOverlayOpen(document.getElementById('batchReminderModal'), true);
+                } catch (e) {}
+            };
+
+            function renderBatchQueueStep() {
+                if (reminderQueueIdx >= reminderQueue.length) {
+                    closeBatchModal();
+                    showToast('تم إنهاء قائمة التذكير الجماعي (' + reminderQueue.length + ' عميل)');
+                    return;
+                }
+                const cur = reminderQueue[reminderQueueIdx];
+                const pct = Math.round(((reminderQueueIdx + 1) / reminderQueue.length) * 100);
+                document.getElementById('batchStepText').textContent = 'العميل ' + (reminderQueueIdx + 1) + ' من ' + reminderQueue.length;
+                document.getElementById('batchBarFill').style.width = pct + '%';
+                document.getElementById('batchClientName').textContent = cur.customer.name;
+                document.getElementById('batchClientCompany').textContent = cur.customer.company;
+                document.getElementById('batchClientPhone').textContent = cur.customer.phone;
+                document.getElementById('batchClientMsgBox').textContent = cur.message;
+            }
+
+            window.sendCurrentBatchAndAdvance = function () {
+                try {
+                    if (reminderQueueIdx >= reminderQueue.length) return;
+                    const cur = reminderQueue[reminderQueueIdx];
+                    const phone = normalizeWhatsAppPhone(cur.customer.phone);
+                    if (phone) {
+                        window.open('https://wa.me/' + phone + '?text=' + encodeURIComponent(cur.message), '_blank', 'noopener,noreferrer');
+                    }
+                    reminderQueueIdx++;
+                    renderBatchQueueStep();
+                } catch (e) {}
+            };
+
+            window.copyCurrentBatchMessage = function () {
+                try {
+                    if (reminderQueueIdx >= reminderQueue.length) return;
+                    const ta = document.createElement('textarea');
+                    ta.value = reminderQueue[reminderQueueIdx].message;
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                    showToast('تم نسخ رسالة العميل');
+                } catch (e) {}
+            };
+
+            window.skipCurrentBatchItem = function () {
+                reminderQueueIdx++;
+                renderBatchQueueStep();
+            };
+
+            window.closeBatchModal = function () {
+                setOverlayOpen(document.getElementById('batchReminderModal'), false);
+            };
+
+            // =================================================================
+            // التبويب 4: الأصناف وسعر الشراء (بدون سعر بيع ثابت)
+            // =================================================================
+            window.renderProductsTab = function () {
+                try {
+                    const tbody = document.getElementById('productsTableBody');
+                    const badge = document.getElementById('productsCountBadge');
+                    const products = Array.isArray(appState.products) ? appState.products : [];
+                    if (badge) badge.textContent = products.length + ' أصناف';
+                    if (!tbody) return;
+
+                    if (products.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">لا توجد أصناف مسجلة بعد، أضف صنفاً جديداً بالأعلى</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = products.map(function (p, i) {
+                        return (
+                            '<tr class="hover:bg-slate-50">' +
+                            '<td class="p-3 font-bold text-slate-500">' + (i + 1) + '</td>' +
+                            '<td class="p-3 font-extrabold text-slate-900">' + esc(p.name) + '</td>' +
+                            '<td class="p-3"><span class="bg-sky-50 text-brand-700 text-xs font-bold px-2.5 py-1 rounded-lg">' + esc(p.unit || 'قطعة') + '</span></td>' +
+                            '<td class="p-3"><span class="bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold px-3 py-1 rounded-lg">' + money(p.cost) + '</span></td>' +
+                            '<td class="p-3 text-center">' +
+                            '<div class="inline-flex gap-2">' +
+                            '<button type="button" onclick="editProductItem(\'' + esc(p.id) + '\')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">تعديل</button>' +
+                            '<button type="button" onclick="deleteProductItem(\'' + esc(p.id) + '\')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold px-3 py-1.5 rounded-xl text-xs cursor-pointer">حذف</button>' +
+                            '</div>' +
+                            '</td>' +
+                            '</tr>'
+                        );
+                    }).join('');
+                } catch (e) {}
+            };
+
+            window.handleSaveProduct = function (e) {
+                e.preventDefault();
+                try {
+                    const id = (document.getElementById('editProductIdInput').value || '').trim();
+                    const name = (document.getElementById('prodNameInput').value || '').trim();
+                    const cost = parseFloat(document.getElementById('prodCostInput').value) || 0;
+                    const unit = (document.getElementById('prodUnitInput').value || '').trim() || 'قطعة';
+
+                    if (!name) {
+                        showToast('يرجى إدخال اسم الصنف', true);
+                        return;
+                    }
+
+                    if (id) {
+                        const idx = (appState.products || []).findIndex(function (p) { return p.id === id; });
+                        if (idx > -1) {
+                            appState.products[idx] = Object.assign({}, appState.products[idx], {
+                                name: name,
+                                cost: cost,
+                                unit: unit
+                            });
+                        }
+                        showToast('تم تعديل الصنف وسعر الشراء');
+                    } else {
+                        appState.products.push({
+                            id: 'item_' + Date.now(),
+                            name: name,
+                            cost: cost,
+                            unit: unit
+                        });
+                        showToast('تم إضافة الصنف الجديد');
+                    }
+
+                    persistAppState(true);
+                    resetProductForm();
+                    renderAllTabs();
+                } catch (err) {
+                    showToast('تعذر حفظ الصنف', true);
+                }
+            };
+
+            window.editProductItem = function (id) {
+                try {
+                    const p = (appState.products || []).find(function (x) { return x.id === id; });
+                    if (!p) return;
+                    document.getElementById('productFormHeading').textContent = 'تعديل الصنف: ' + p.name;
+                    document.getElementById('editProductIdInput').value = p.id;
+                    document.getElementById('prodNameInput').value = p.name || '';
+                    document.getElementById('prodCostInput').value = Number(p.cost || 0);
+                    document.getElementById('prodUnitInput').value = p.unit || 'قطعة';
+                    document.getElementById('btnSubmitProdForm').textContent = 'حفظ التعديل';
+                    document.getElementById('btnResetProdForm').classList.remove('hidden');
+                    document.getElementById('prodNameInput').focus();
+                } catch (e) {}
+            };
+
+            window.resetProductForm = function () {
+                try {
+                    document.getElementById('productFormHeading').textContent = 'إضافة صنف جديد وتحديد سعر الشراء';
+                    document.getElementById('productSaveForm').reset();
+                    document.getElementById('editProductIdInput').value = '';
+                    document.getElementById('prodUnitInput').value = 'قطعة';
+                    document.getElementById('btnSubmitProdForm').textContent = 'حفظ الصنف';
+                    document.getElementById('btnResetProdForm').classList.add('hidden');
+                } catch (e) {}
+            };
+
+            window.deleteProductItem = function (id) {
+                try {
+                    appState.products = (appState.products || []).filter(function (p) { return p.id !== id; });
+                    persistAppState(true);
+                    renderAllTabs();
+                    showToast('تم حذف الصنف');
+                } catch (e) {}
+            };
+
+            // =================================================================
+            // التبويب 5: المصروفات والإعلانات
+            // =================================================================
+            window.clearExpenseMonthFilter = function () {
+                try {
+                    const inp = document.getElementById('expMonthFilterInput');
+                    if (inp) inp.value = '';
+                    renderExpensesTab();
+                } catch (e) {}
+            };
+
+            window.handleSaveExpense = function (e) {
+                e.preventDefault();
+                try {
+                    const category = document.getElementById('expCategorySelect').value || 'أخرى';
+                    const amount = parseFloat(document.getElementById('expAmountInput').value) || 0;
+                    const date = document.getElementById('expDateInput').value || isoDate(new Date());
+                    const note = (document.getElementById('expNoteInput').value || '').trim();
+
+                    if (amount <= 0) {
+                        showToast('يرجى إدخال مبلغ صحيح أكبر من صفر', true);
+                        return;
+                    }
+
+                    appState.expenses.unshift({
+                        id: 'exp_' + Date.now(),
+                        category: category,
+                        amount: amount,
+                        date: date,
+                        note: note
+                    });
+
+                    persistAppState(true);
+                    document.getElementById('expAmountInput').value = '';
+                    document.getElementById('expNoteInput').value = '';
+                    renderAllTabs();
+                    showToast('تم تسجيل المصروف وخصمه من صافي الربح');
+                } catch (err) {
+                    showToast('تعذر حفظ المصروف', true);
+                }
+            };
+
+            window.deleteExpenseItem = function (id) {
+                try {
+                    appState.expenses = (appState.expenses || []).filter(function (ex) { return ex.id !== id; });
+                    persistAppState(true);
+                    renderAllTabs();
+                    showToast('تم حذف المصروف');
+                } catch (e) {}
+            };
+
+            window.renderExpensesTab = function () {
+                try {
+                    const tbody = document.getElementById('expensesTableBody');
+                    const mInp = document.getElementById('expMonthFilterInput');
+                    const monthVal = mInp ? mInp.value : '';
+                    const fin = calcFinancialSummary(monthVal);
+
+                    const adsCard = document.getElementById('expAdsTotalCard');
+                    const allCard = document.getElementById('expAllTotalCard');
+                    const netCard = document.getElementById('expNetAfterCard');
+
+                    if (adsCard) adsCard.textContent = money(fin.totalAds);
+                    if (allCard) allCard.textContent = money(fin.totalExpenses);
+                    if (netCard) netCard.textContent = money(fin.finalNetProfit);
+
+                    if (!tbody) return;
+                    const rows = (appState.expenses || [])
+                        .filter(function (ex) { return !monthVal || String(ex && ex.date ? ex.date : '').startsWith(monthVal); })
+                        .sort(function (a, b) { return String(b.date || '').localeCompare(String(a.date || '')); });
+
+                    if (rows.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-slate-400 font-bold">لا توجد مصروفات أو إعلانات في هذه الفترة</td></tr>';
+                        return;
+                    }
+
+                    tbody.innerHTML = rows.map(function (ex) {
+                        const isAd = ex.category === 'إعلان ممول';
+                        return (
+                            '<tr class="hover:bg-slate-50">' +
+                            '<td class="p-3 font-semibold text-slate-600">' + arDate(ex.date) + '</td>' +
+                            '<td class="p-3"><span class="' + (isAd ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-slate-100 text-slate-800 border-slate-200') + ' border text-xs font-extrabold px-2.5 py-1 rounded-lg">' + esc(ex.category) + '</span></td>' +
+                            '<td class="p-3 text-slate-700">' + esc(ex.note || '-') + '</td>' +
+                            '<td class="p-3 text-rose-600 font-extrabold">-' + money(ex.amount) + '</td>' +
+                            '<td class="p-3 text-center"><button type="button" onclick="deleteExpenseItem(\'' + esc(ex.id) + '\')" class="bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold px-2.5 py-1 rounded-lg cursor-pointer">حذف</button></td>' +
+                            '</tr>'
+                        );
+                    }).join('');
+                } catch (e) {}
+            };
+
+            // =================================================================
+            // التصدير CSV ونسخة JSON وإعادة ضبط العينات
+            // =================================================================
+            window.exportOrdersCSV = function () {
+                try {
+                    let csv = '\uFEFFالتاريخ,العميل,الشركة,الهاتف,الصنف,الكمية,سعر الشراء,سعر البيع,ربح الطلب\n';
+                    (appState.orders || []).forEach(function (o) {
+                        const c = (appState.customers || []).find(function (x) { return x.id === o.customerId; });
+                        const p = (appState.products || []).find(function (x) { return x.id === o.productId; });
+                        const amt = calcOrderAmounts(o);
+                        csv += (o.date || '') + ',"' + (c ? c.name : '') + '","' + (c ? c.company : '') + '","' + (c ? c.phone : '') + '","' + (p ? p.name : '') + '",' + amt.qty + ',' + amt.totalCost + ',' + amt.totalRevenue + ',' + amt.grossProfit + '\n';
+                    });
+                    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Abdallh_Gazzaz_Profits_' + isoDate(new Date()) + '.csv';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('تم تصدير ملف CSV بنجاح');
+                } catch (e) {}
+            };
+
+            window.exportBackupJSON = function () {
+                try {
+                    const payload = {
+                        state: appState,
+                        authHashes: readSavedAuthHashes()
+                    };
+                    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = 'Abdallh_Gazzaz_Backup_' + isoDate(new Date()) + '.json';
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                    showToast('تم تحميل النسخة الاحتياطية JSON');
+                } catch (e) {}
+            };
+
+            function restoreBackupObject(parsed) {
+                const target = parsed && parsed.state ? parsed.state : parsed;
+                if (!target || typeof target !== 'object') {
+                    showToast('ملف النسخة الاحتياطية غير صالح', true);
+                    return false;
+                }
+                const hashes = (parsed && parsed.authHashes && parsed.authHashes.usernameHash && parsed.authHashes.passwordHash)
+                    ? parsed.authHashes
+                    : (target.authHashes || null);
+
+                if (hashes && hashes.usernameHash && hashes.passwordHash) {
+                    try { localStorage.setItem(LS_AUTH_HASH_KEY, JSON.stringify(hashes)); } catch (e) {}
+                }
+
+                appState = {
+                    updatedAt: Date.now(),
+                    authHashes: hashes || readSavedAuthHashes(),
+                    products: Array.isArray(target.products) ? target.products : [],
+                    customers: Array.isArray(target.customers) ? target.customers : [],
+                    orders: Array.isArray(target.orders) ? target.orders : [],
+                    expenses: Array.isArray(target.expenses) ? target.expenses : []
+                };
+                persistAppState(false);
+                return true;
+            }
+
+            window.importBackupJSON = function (e) {
+                try {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        try {
+                            const parsed = JSON.parse(ev.target.result);
+                            if (restoreBackupObject(parsed)) {
+                                renderAllTabs();
+                                showToast('تم استرجاع النسخة الاحتياطية بنجاح');
+                            }
+                        } catch (err) {
+                            showToast('تعذر قراءة ملف JSON', true);
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = '';
+                } catch (err) {}
+            };
+
+            window.importBackupFromLockScreen = function (e) {
+                try {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = function (ev) {
+                        try {
+                            const parsed = JSON.parse(ev.target.result);
+                            if (restoreBackupObject(parsed)) {
+                                syncLockGate();
+                                showToast('تم استيراد النسخة الاحتياطية، سجل دخولك الآن');
+                            }
+                        } catch (err) {
+                            showToast('تعذر قراءة الملف', true);
+                        }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = '';
+                } catch (err) {}
+            };
+
+            window.resetSampleDataNow = function () {
+                try {
+                    const keepAuth = readSavedAuthHashes();
+                    appState = buildDefaultSeed();
+                    if (keepAuth) appState.authHashes = keepAuth;
+                    persistAppState(false);
+                    renderAllTabs();
+                    showToast('تمت استعادة الأصناف والعينات الافتراضية');
+                } catch (e) {}
+            };
+
+            // =================================================================
+            // عرض جميع التبويبات والتهيئة الآمنة
+            // =================================================================
+            function renderAllTabs() {
+                populateOrderFormSelects();
+                updateLiveOrderProfit();
+                renderDashboard();
+                renderCustomersTab();
+                renderRemindersTab();
+                renderProductsTab();
+                renderExpensesTab();
+            }
+
+            function initLogoUploader() {
+                try {
+                    const inp = document.getElementById('logoFileInput');
+                    if (!inp) return;
+                    inp.addEventListener('change', function (e) {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = function (ev) {
+                            const dataUrl = ev.target.result;
+                            const img = document.getElementById('uploadedLogoImg');
+                            const svg = document.getElementById('defaultLogoSvg');
+                            if (img) {
+                                img.src = dataUrl;
+                                img.classList.remove('hidden');
+                            }
+                            if (svg) svg.classList.add('hidden');
+                            try { localStorage.setItem(LS_LOGO_KEY, dataUrl); } catch (err) {}
+                            showToast('تم حفظ شعار الشركة');
+                        };
+                        reader.readAsDataURL(file);
+                    });
+                } catch (e) {}
+            }
+
+            function bootApplication() {
+                try {
+                    const today = isoDate(new Date());
+                    const oDate = document.getElementById('orderDateInput');
+                    const eDate = document.getElementById('expDateInput');
+                    if (oDate && !oDate.value) oDate.value = today;
+                    if (eDate && !eDate.value) eDate.value = today;
+
+                    loadAppStateSafely();
+
+                    try {
+                        const savedLogo = localStorage.getItem(LS_LOGO_KEY);
+                        if (savedLogo) {
+                            const img = document.getElementById('uploadedLogoImg');
+                            const svg = document.getElementById('defaultLogoSvg');
+                            if (img) {
+                                img.src = savedLogo;
+                                img.classList.remove('hidden');
+                            }
+                            if (svg) svg.classList.add('hidden');
+                        }
+                        const savedSyncUrl = getSavedSyncUrl();
+                        const syncInp = document.getElementById('cloudSyncUrlInput');
+                        if (syncInp && savedSyncUrl) syncInp.value = savedSyncUrl;
+                    } catch (e) {}
+
+                    initLogoUploader();
+                    renderAllTabs();
+                    syncLockGate();
+                } catch (err) {
+                    setOverlayOpen(document.getElementById('authGateOverlay'), false);
+                    setOverlayOpen(document.getElementById('whatsappReminderModal'), false);
+                    setOverlayOpen(document.getElementById('batchReminderModal'), false);
+                }
+            }
+
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', bootApplication);
+            } else {
+                bootApplication();
+            }
+        })();
+    </script>
+</body>
+</html>
