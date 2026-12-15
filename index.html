@@ -35,43 +35,7 @@
                     }
                 }
             }
-        };const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycby-rY2sSTcL5RYKOVThcRkzSXijCOHFrT8UP-_Kb-laIK2oyxgzPB53KyORyMU8WoMS6A/exec';
-
-async function pullStateFromCloud() {
-  if (!CLOUD_SYNC_URL) return false;
-  try {
-    const res = await fetch(`${CLOUD_SYNC_URL}?t=${Date.now()}`, {
-      method: 'GET',
-      cache: 'no-store'
-    });
-    if (!res.ok) return false;
-    const json = await res.json();
-    if (json && json.ok && json.data && typeof json.data === 'object') {
-      if (typeof applyImportedOrCloudState === 'function') {
-        applyImportedOrCloudState(json.data);
-      }
-      return true;
-    }
-  } catch (err) {
-    console.warn('Cloud pull skipped:', err);
-  }
-  return false;
-}
-
-async function pushStateToCloud(stateObj) {
-  if (!CLOUD_SYNC_URL) return false;
-  try {
-    await fetch(CLOUD_SYNC_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ data: stateObj })
-    });
-    return true;
-  } catch (err) {
-    console.warn('Cloud push skipped:', err);
-    return false;
-  }
-}
+        };
     </script>
     <style>
         body {
@@ -289,27 +253,18 @@ async function pushStateToCloud(stateObj) {
         <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
 
             <!-- =============================================================== -->
-            <!-- التبويب 1: لوحة التحكم والأرباح (الشهري والسنوي) -->
+            <!-- التبويب 1: لوحة التحكم والأرباح -->
             <!-- =============================================================== -->
             <section id="panel-dashboard" class="tab-panel active space-y-6">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                     <div>
-                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">لوحة التحكم والأرباح (الشهري والسنوي)</h2>
-                        <p id="dashPeriodSubtitle" class="text-xs text-slate-500">عرض الإجماليات لجميع الفترات، أو اختر سنة محددة أو شهراً محدداً للتفصيل</p>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">لوحة التحكم والأرباح</h2>
+                        <p class="text-xs text-slate-500">متابعة إجمالي المبيعات، تكلفة الشراء، ربح المبيعات، المصروفات والإعلانات، وصافي الربح النهائي</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
-                        <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5">
-                            <label for="dashYearFilterSelect" class="text-xs font-bold text-slate-600">السنة:</label>
-                            <select id="dashYearFilterSelect" onchange="onDashboardYearChange()" class="bg-transparent text-sm font-extrabold text-slate-800 cursor-pointer">
-                                <option value="">كل السنوات</option>
-                            </select>
-                        </div>
-                        <div class="flex items-center gap-1.5 bg-slate-50 border border-slate-300 rounded-xl px-2.5 py-1.5">
-                            <label for="dashMonthFilterInput" class="text-xs font-bold text-slate-600">الشهر:</label>
-                            <input type="month" id="dashMonthFilterInput" onchange="onDashboardMonthChange()" class="bg-transparent text-sm font-extrabold text-slate-800">
-                        </div>
+                    <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+                        <input type="month" id="dashMonthFilterInput" onchange="renderDashboard()" class="px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800">
                         <button type="button" onclick="clearDashboardMonthFilter()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3.5 py-2.5 rounded-xl cursor-pointer">
-                            كل الفترات
+                            كل الشهور
                         </button>
                         <button type="button" onclick="exportOrdersCSV()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl cursor-pointer">
                             تصدير CSV
@@ -349,41 +304,9 @@ async function pushStateToCloud(stateObj) {
                     </div>
                 </div>
 
-                <!-- جدول الملخص السنوي -->
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-cyan-200">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="text-base font-extrabold text-slate-900">📅 الملخص السنوي للأرباح والمصروفات والإعلانات</h3>
-                            <p class="text-xs text-slate-500">إجمالي المبيعات والتكلفة والمصروفات وصافي الربح لكل سنة بالكامل</p>
-                        </div>
-                        <span class="bg-cyan-50 text-brand-700 border border-cyan-200 text-xs font-extrabold px-3 py-1 rounded-full self-start">تجميع سنوي تلقائي</span>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-right border-collapse">
-                            <thead>
-                                <tr class="bg-slate-900 text-white text-xs font-extrabold">
-                                    <th class="p-3 rounded-tr-xl">السنة</th>
-                                    <th class="p-3">عدد الطلبات</th>
-                                    <th class="p-3">إجمالي مبيعات السنة</th>
-                                    <th class="p-3">تكلفة الشراء السنوية</th>
-                                    <th class="p-3">ربح المبيعات السنوي</th>
-                                    <th class="p-3">المصروفات والإعلانات</th>
-                                    <th class="p-3 rounded-tl-xl">صافي الربح السنوي</th>
-                                </tr>
-                            </thead>
-                            <tbody id="yearlySummaryTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
-                        </table>
-                    </div>
-                </div>
-
                 <!-- جدول الملخص الشهري -->
                 <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-                        <div>
-                            <h3 class="text-base font-extrabold text-slate-900">🗓️ الملخص الشهري للأرباح والمصروفات والإعلانات</h3>
-                            <p class="text-xs text-slate-500">تفصيل الأرباح والمصروفات لكل شهر على حدة</p>
-                        </div>
-                    </div>
+                    <h3 class="text-base font-extrabold text-slate-900 mb-4">الملخص الشهري للأرباح والمصروفات والإعلانات</h3>
                     <div class="overflow-x-auto">
                         <table class="w-full text-right border-collapse">
                             <thead>
@@ -393,7 +316,7 @@ async function pushStateToCloud(stateObj) {
                                     <th class="p-3">تكلفة الشراء</th>
                                     <th class="p-3">ربح المبيعات</th>
                                     <th class="p-3">المصروفات والإعلانات</th>
-                                    <th class="p-3">صافي الربح الشهري</th>
+                                    <th class="p-3">صافي الربح النهائي</th>
                                 </tr>
                             </thead>
                             <tbody id="monthlySummaryTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -925,7 +848,6 @@ async function pushStateToCloud(stateObj) {
             const LS_DATA_KEY      = 'abdallh_gazzaz_data_v8';
             const LS_LOGO_KEY      = 'abdallh_gazzaz_logo_v8';
             const LS_SYNC_URL_KEY  = 'abdallh_gazzaz_sync_url_v8';
-            const DEFAULT_SYNC_URL = 'https://script.google.com/macros/s/AKfycbyQ7ONJ5IBuUWC_ZER41LUmc7xzbQiscwabgl96jB1DUp7iCxWiVo_4e-JPK-cXGz7K/exec';
 
             let isAuthenticated = false;
             let reminderQueue = [];
@@ -1345,10 +1267,9 @@ async function pushStateToCloud(stateObj) {
 
             function getSavedSyncUrl() {
                 try {
-                    const stored = localStorage.getItem(LS_SYNC_URL_KEY);
-                    return stored !== null ? stored.trim() : DEFAULT_SYNC_URL;
+                    return (localStorage.getItem(LS_SYNC_URL_KEY) || '').trim();
                 } catch (e) {
-                    return DEFAULT_SYNC_URL;
+                    return '';
                 }
             }
 
@@ -1446,15 +1367,15 @@ async function pushStateToCloud(stateObj) {
                 return { qty, costPrice, sellPrice, totalCost, totalRevenue, grossProfit };
             }
 
-            function calcFinancialSummary(datePrefix) {
+            function calcFinancialSummary(monthPrefix) {
                 const ordersList = Array.isArray(appState.orders) ? appState.orders : [];
                 const expensesList = Array.isArray(appState.expenses) ? appState.expenses : [];
 
                 const filteredOrders = ordersList.filter(function (o) {
-                    return !datePrefix || String(o && o.date ? o.date : '').startsWith(datePrefix);
+                    return !monthPrefix || String(o && o.date ? o.date : '').startsWith(monthPrefix);
                 });
                 const filteredExpenses = expensesList.filter(function (ex) {
-                    return !datePrefix || String(ex && ex.date ? ex.date : '').startsWith(datePrefix);
+                    return !monthPrefix || String(ex && ex.date ? ex.date : '').startsWith(monthPrefix);
                 });
 
                 let totalRevenue = 0;
@@ -1496,85 +1417,27 @@ async function pushStateToCloud(stateObj) {
             }
 
             // =================================================================
-            // التبويب 1: لوحة التحكم والأرباح (الشهري والسنوي)
+            // التبويب 1: لوحة التحكم والأرباح
             // =================================================================
-            function populateDashboardYearOptions() {
-                try {
-                    const ySel = document.getElementById('dashYearFilterSelect');
-                    if (!ySel) return;
-                    const currentVal = ySel.value;
-                    const years = new Set();
-                    years.add(String(new Date().getFullYear()));
-                    (appState.orders || []).forEach(function (o) {
-                        if (o && o.date && String(o.date).length >= 4) years.add(String(o.date).slice(0, 4));
-                    });
-                    (appState.expenses || []).forEach(function (ex) {
-                        if (ex && ex.date && String(ex.date).length >= 4) years.add(String(ex.date).slice(0, 4));
-                    });
-                    const sortedYears = Array.from(years).sort().reverse();
-                    ySel.innerHTML = '<option value="">كل السنوات</option>' + sortedYears.map(function (y) {
-                        return '<option value="' + esc(y) + '">' + esc(y) + '</option>';
-                    }).join('');
-                    if (currentVal && sortedYears.includes(currentVal)) {
-                        ySel.value = currentVal;
-                    }
-                } catch (e) {}
-            }
-
-            window.onDashboardYearChange = function () {
-                try {
-                    const mInp = document.getElementById('dashMonthFilterInput');
-                    if (mInp) mInp.value = '';
-                    renderDashboard();
-                } catch (e) {}
-            };
-
-            window.onDashboardMonthChange = function () {
-                try {
-                    const mInp = document.getElementById('dashMonthFilterInput');
-                    const ySel = document.getElementById('dashYearFilterSelect');
-                    if (mInp && mInp.value && ySel) {
-                        ySel.value = mInp.value.slice(0, 4);
-                    }
-                    renderDashboard();
-                } catch (e) {}
-            };
-
             window.clearDashboardMonthFilter = function () {
                 try {
                     const inp = document.getElementById('dashMonthFilterInput');
-                    const ySel = document.getElementById('dashYearFilterSelect');
                     if (inp) inp.value = '';
-                    if (ySel) ySel.value = '';
                     renderDashboard();
                 } catch (e) {}
             };
 
             window.renderDashboard = function () {
                 try {
-                    populateDashboardYearOptions();
-
                     const monthInp = document.getElementById('dashMonthFilterInput');
-                    const yearSel = document.getElementById('dashYearFilterSelect');
                     const monthVal = monthInp ? monthInp.value : '';
-                    const yearVal = yearSel ? yearSel.value : '';
-
-                    // الأولوية للشهر إذا تم اختياره، ثم السنة، وإلا كل الفترات
-                    const activePrefix = monthVal || yearVal || '';
-                    const fin = calcFinancialSummary(activePrefix);
-
-                    const subEl = document.getElementById('dashPeriodSubtitle');
-                    if (subEl) {
-                        if (monthVal) subEl.textContent = 'تقرير الأرباح والمصروفات لشهر: ' + monthVal;
-                        else if (yearVal) subEl.textContent = 'تقرير الأرباح والمصروفات السنوي لعام: ' + yearVal;
-                        else subEl.textContent = 'عرض الإجماليات لجميع الفترات، أو اختر سنة محددة أو شهراً محدداً للتفصيل';
-                    }
+                    const fin = calcFinancialSummary(monthVal);
 
                     // تحديث شارة الهيدر لصافي الربح بعد المصروفات
                     const currentMonthFin = calcFinancialSummary(isoDate(new Date()).slice(0, 7));
                     const badgeEl = document.getElementById('headerNetProfitBadge');
                     if (badgeEl) {
-                        badgeEl.textContent = money(activePrefix ? fin.finalNetProfit : currentMonthFin.finalNetProfit);
+                        badgeEl.textContent = money(monthVal ? fin.finalNetProfit : currentMonthFin.finalNetProfit);
                     }
 
                     // تحديث شارة العملاء المستحقين للتذكير
@@ -1611,65 +1474,25 @@ async function pushStateToCloud(stateObj) {
                     if (netEl) netEl.textContent = money(fin.finalNetProfit);
                     if (marginEl) marginEl.textContent = 'هامش الربح النهائي: ' + fin.netMargin + '%';
 
-                    // 1. جدول الملخص السنوي
-                    const yearBody = document.getElementById('yearlySummaryTableBody');
-                    if (yearBody) {
-                        const yearsSet = new Set();
-                        (appState.orders || []).forEach(function (o) {
-                            if (o && o.date && String(o.date).length >= 4) yearsSet.add(String(o.date).slice(0, 4));
-                        });
-                        (appState.expenses || []).forEach(function (ex) {
-                            if (ex && ex.date && String(ex.date).length >= 4) yearsSet.add(String(ex.date).slice(0, 4));
-                        });
-                        const sortedYears = Array.from(yearsSet).sort().reverse();
-
-                        if (sortedYears.length === 0) {
-                            yearBody.innerHTML = '<tr><td colspan="7" class="p-6 text-center text-slate-400 font-bold">لا توجد بيانات سنوية مسجلة بعد</td></tr>';
-                        } else {
-                            yearBody.innerHTML = sortedYears.map(function (yKey) {
-                                const yFin = calcFinancialSummary(yKey);
-                                const isSelected = yearVal === yKey && !monthVal;
-                                return (
-                                    '<tr class="' + (isSelected ? 'bg-cyan-50/70' : 'hover:bg-slate-50') + '">' +
-                                    '<td class="p-3 font-black text-slate-900" dir="ltr">' + esc(yKey) + '</td>' +
-                                    '<td class="p-3 font-bold text-slate-600">' + yFin.ordersCount + ' طلب</td>' +
-                                    '<td class="p-3 font-bold text-slate-800">' + money(yFin.totalRevenue) + '</td>' +
-                                    '<td class="p-3 font-bold text-amber-700">' + money(yFin.totalCost) + '</td>' +
-                                    '<td class="p-3 font-bold text-brand-700">' + money(yFin.grossProfit) + '</td>' +
-                                    '<td class="p-3 font-bold text-rose-600">-' + money(yFin.totalExpenses) + '</td>' +
-                                    '<td class="p-3 font-black text-base ' + (yFin.finalNetProfit >= 0 ? 'text-emerald-600' : 'text-rose-600') + '">' + money(yFin.finalNetProfit) + '</td>' +
-                                    '</tr>'
-                                );
-                            }).join('');
-                        }
-                    }
-
-                    // 2. جدول الملخص الشهري
+                    // جدول الملخص الشهري
                     const sumBody = document.getElementById('monthlySummaryTableBody');
                     if (sumBody) {
                         const months = new Set();
                         (appState.orders || []).forEach(function (o) {
-                            if (o && o.date && String(o.date).length >= 7) {
-                                const mStr = String(o.date).slice(0, 7);
-                                if (!yearVal || mStr.startsWith(yearVal)) months.add(mStr);
-                            }
+                            if (o && o.date && String(o.date).length >= 7) months.add(String(o.date).slice(0, 7));
                         });
                         (appState.expenses || []).forEach(function (ex) {
-                            if (ex && ex.date && String(ex.date).length >= 7) {
-                                const mStr = String(ex.date).slice(0, 7);
-                                if (!yearVal || mStr.startsWith(yearVal)) months.add(mStr);
-                            }
+                            if (ex && ex.date && String(ex.date).length >= 7) months.add(String(ex.date).slice(0, 7));
                         });
                         const sortedMonths = Array.from(months).sort().reverse();
 
                         if (sortedMonths.length === 0) {
-                            sumBody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">لا توجد بيانات شهرية في هذه الفترة</td></tr>';
+                            sumBody.innerHTML = '<tr><td colspan="6" class="p-6 text-center text-slate-400 font-bold">لا توجد بيانات شهرية بعد</td></tr>';
                         } else {
                             sumBody.innerHTML = sortedMonths.map(function (mKey) {
                                 const mFin = calcFinancialSummary(mKey);
-                                const isSelected = monthVal === mKey;
                                 return (
-                                    '<tr class="' + (isSelected ? 'bg-emerald-50/70' : 'hover:bg-slate-50') + '">' +
+                                    '<tr class="hover:bg-slate-50">' +
                                     '<td class="p-3 font-extrabold text-slate-900" dir="ltr">' + esc(mKey) + '</td>' +
                                     '<td class="p-3 font-bold text-slate-800">' + money(mFin.totalRevenue) + '</td>' +
                                     '<td class="p-3 font-bold text-amber-700">' + money(mFin.totalCost) + '</td>' +
@@ -1682,7 +1505,7 @@ async function pushStateToCloud(stateObj) {
                         }
                     }
 
-                    // 3. جدول الطلبات
+                    // جدول الطلبات
                     const ordBody = document.getElementById('dashOrdersTableBody');
                     if (ordBody) {
                         const sortedOrders = fin.filteredOrders.slice().sort(function (a, b) {
