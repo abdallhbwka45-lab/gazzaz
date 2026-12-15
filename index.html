@@ -35,7 +35,43 @@
                     }
                 }
             }
-        };
+        };const CLOUD_SYNC_URL = 'https://script.google.com/macros/s/AKfycby-rY2sSTcL5RYKOVThcRkzSXijCOHFrT8UP-_Kb-laIK2oyxgzPB53KyORyMU8WoMS6A/exec';
+
+async function pullStateFromCloud() {
+  if (!CLOUD_SYNC_URL) return false;
+  try {
+    const res = await fetch(`${CLOUD_SYNC_URL}?t=${Date.now()}`, {
+      method: 'GET',
+      cache: 'no-store'
+    });
+    if (!res.ok) return false;
+    const json = await res.json();
+    if (json && json.ok && json.data && typeof json.data === 'object') {
+      if (typeof applyImportedOrCloudState === 'function') {
+        applyImportedOrCloudState(json.data);
+      }
+      return true;
+    }
+  } catch (err) {
+    console.warn('Cloud pull skipped:', err);
+  }
+  return false;
+}
+
+async function pushStateToCloud(stateObj) {
+  if (!CLOUD_SYNC_URL) return false;
+  try {
+    await fetch(CLOUD_SYNC_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ data: stateObj })
+    });
+    return true;
+  } catch (err) {
+    console.warn('Cloud push skipped:', err);
+    return false;
+  }
+}
     </script>
     <style>
         body {
